@@ -1,0 +1,16 @@
+{% extends "base_form.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <form method="post" class="wimp3_form">
+            {% csrf_token %}
+            {{ form.as_ul }}
+            <li>
+                <label for="btn_submit">&nbsp;</label>
+                <input id="btn_submit_close" type="submit" value="Submit" class="btn btn-primary me-2" />
+                <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
+            </li>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -38,4 +38,17 @@ urlpatterns = [
     path('cap-alerts-import-items/', views.cap_alerts_import, name="cap_alerts_import"),
     path('cap-alerts-details/<int:id>/', views.cap_alerts_details, name="cap_alerts_details"),
     path('cap-alerts-toggle-is-published/<int:id>/', views.cap_alert_toggle_is_published, name="cap_alert_toggle_is_published"),
+
+    ## GENERAL ALERTS: Category
+    path("general-alerts/category/list/", views.general_alerts_category_list, name="general_alerts_category_list"),
+    path("general-alerts/category/entry/", views.general_alerts_category_entry, name="general_alerts_category_entry"),
+    path("general-alerts/category/entry/<int:id>/", views.general_alerts_category_entry, name="general_alerts_category_entry"),
+    path('general-alerts/category/entry/<int:id>/delete/', views.general_alerts_category_delete, name='general_alerts_category_delete'),
+
+    ## GENERAL ALERTS
+    path("general-alerts/list/", views.general_alerts_list, name="general_alerts_list"),  
+    path("general-alerts/entry/", views.general_alerts_entry, name="general_alerts_entry"),
+    path("general-alerts/entry/<int:id>/", views.general_alerts_entry, name="general_alerts_entry"),
+    path('general-alerts/entry/<int:id>/delete/', views.general_alerts_delete, name='general_alerts_delete'),
+    path('general-alerts/entry/toggle-publish/<int:id>/', views.general_alerts_toggle_is_published, name="general_alerts_toggle_is_published"),
 ]

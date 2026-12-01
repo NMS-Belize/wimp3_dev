@@ -1,5 +1,4 @@
 {% extends "base_form.html" %}
-{% block title %}{{ page_name }} | {{ prev_page }} | WIMP3 | National Meteorological Service of Belize{% endblock %}
 {% block content %}
 <div class="row">
     <div class="col-12">
@@ -8,7 +7,8 @@
             {{ form.as_ul }}
             <li>
                 <label for="btn_submit">&nbsp;</label>
-                <input id="btn_submit" type="submit" value="Submit" class="btn" />
+                <input id="btn_submit_close" type="submit" value="Submit" class="btn btn-primary me-2" />
+                <a id="btn_close" class="btn btn-danger" href="{% url 'alerts:index' %}">Cancel</a>
             </li>
         </form>
     </div>

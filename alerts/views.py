@@ -7,11 +7,14 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
 from django.templatetags.static import static
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django_tables2 import RequestConfig
 
 from django.contrib.auth.decorators import login_required, permission_required
 from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, ListView, UpdateView
+
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from requests import request
 
@@ -19,10 +22,10 @@ from django.core.management import call_command
 from wimp import serializers
 
 #from .forms import *
-from .models import CAPAlerts, CAPAlertDetails, TropicalWeatherAlerts, TropicalWeatherAlertsCategory
-from .tables import CAPAlertsTable, TropicalWeatherALertsCategoryTable, TropicalWeatherALertsTable
-from .forms import TropicalWeatherAlertsCategoryForm, TropicalWeatherAlertsForm
-from .serializers import  CAPAlertsSerializer, CAPAlertDetailsSerializer, CAPAlertsAllSerializer, TropicalAlertsSerializer, TropicalAlertsCategoriesSerializer
+from .models import CAPAlerts, CAPAlertDetails, TropicalWeatherAlerts, TropicalWeatherAlertsCategory, GeneralAlerts, GeneralAlertsCategory
+from .tables import CAPAlertsTable, TropicalWeatherALertsCategoryTable, TropicalWeatherALertsTable, GeneralAlertsTable, GeneralAlertsCategoryTable
+from .forms import TropicalWeatherAlertsCategoryForm, TropicalWeatherAlertsForm, GeneralAlertsForm, GeneralAlertsCategoryForm
+from .serializers import  CAPAlertsSerializer, CAPAlertDetailsSerializer, CAPAlertsAllSerializer, TropicalAlertsSerializer, TropicalAlertsCategoriesSerializer, GeneralAlertsSerializer
 
 from rest_framework import viewsets
 
@@ -39,9 +42,17 @@ def index(request):
         },
         {
             "url_view": reverse("alerts:tropical_alerts_list"),
-            "url_add": reverse("alerts:tropical_alerts_list"),
+            "url_add": reverse("alerts:tropical_alerts_entry"),
             "image": static("/button_icons/storm.png"),
             "text": "Tropical Weather Alerts",
+            "permission_view": "alerts.view_tropicalweatheralerts",
+            "permission_add": "alerts.add_tropicalweatheralerts",
+        },
+        {
+            "url_view": reverse("alerts:general_alerts_list"),
+            "url_add": reverse("alerts:general_alerts_entry"),
+            "image": static("/button_icons/warning.png"),
+            "text": "General Alerts",
             "permission_view": "alerts.view_tropicalweatheralerts",
             "permission_add": "alerts.add_tropicalweatheralerts",
         }
@@ -56,6 +67,15 @@ def index(request):
             "text": "Alert Category",
             "permission_view": "alerts.view_tropicalweatheralertscategory",
             "permission_add": "alerts.add_tropicalweatheralertscategory",
+        },
+        {
+            "url_view": reverse("alerts:general_alerts_category_list"),
+            "url_add": reverse("alerts:general_alerts_category_entry"),
+            "image": static("/button_icons/alert2.png"),
+            "text_cat": "General Alerts",
+            "text": "Alert Category",
+            "permission_view": "alerts.view_generalalertscategory",
+            "permission_add": "alerts.add_generalalertscategory",
         }
     ]
 
@@ -80,10 +100,7 @@ def index(request):
 def cap_alerts_list(request, id=None):
 
     page_name   = "CAP Alerts List"
-    qs          = CAPAlerts.objects.all().order_by(
-                        "-details__expires",
-                        "-pubdate"
-                    )
+    qs          = CAPAlerts.objects.all().order_by("-details__expires","-pubdate")
     table       = CAPAlertsTable(qs)
 
     RequestConfig(request).configure(table)
@@ -187,7 +204,7 @@ def tropical_alerts_category_list(request, id=None):
 @login_required
 def tropical_alerts_category_entry(request, id=None):
 
-    page_name = "Instructions Entry"
+    page_name = "Tropical Weather Alert Category Entry"
 
     if id:
         entry = get_object_or_404(TropicalWeatherAlertsCategory, id=id)
@@ -212,9 +229,9 @@ def tropical_alerts_category_entry(request, id=None):
     else:
         form = TropicalWeatherAlertsCategoryForm(instance=entry)
 
-    return render(request, 'tropical-alerts/parameters_entry_form.html', {
+    return render(request, 'parameters_entry_form.html', {
         'page_name':    page_name,
-        'prev_page':    'District Forecast Instructions',
+        'prev_page':    'Alerts Dashboard',
         'new_url':      reverse('alerts:tropical_alerts_category_list'),
         'details_url':  "",
         'back_url':     reverse('alerts:tropical_alerts_category_list'),
@@ -333,6 +350,189 @@ def tropical_alerts_toggle_is_published(request, id):
 
     return redirect("alerts:tropical_alerts_list")
 
+
+def general_alerts_category_list(request):
+
+    page_name = "General Alerts Category"
+
+    qs = GeneralAlertsCategory.objects.all().order_by("id")
+
+    table = GeneralAlertsCategoryTable(qs)
+    table.empty_text = "No records available"
+    RequestConfig(request).configure(table)
+
+    # Load entry ONLY if id is provided
+
+    context = {
+        #'id' : id,
+        'page_name': page_name,
+        'prev_page': 'Alerts Dashboard',
+        'table': table,
+        'new_url':  reverse('alerts:general_alerts_category_entry'),
+        'back_url': reverse('alerts:index'),
+        #'api_url': "/api/pest-risk/",
+    }
+    return render(request, 'general-alerts/parameters_table_list.html', context)
+
+def general_alerts_category_entry(request, id=None):
+
+    page_name = "General Alerts Category Entry"
+
+    if id:
+        entry = get_object_or_404(GeneralAlertsCategory, id=id)
+    else:
+        entry = None
+
+    if request.method == 'POST':
+        form = GeneralAlertsCategoryForm(request.POST, instance=entry)
+
+        if form.is_valid():
+            saved_entry = form.save(commit=False)
+
+            # New record only
+            if entry is None:
+                saved_entry.created_by = request.user
+
+            # New and updated records
+            saved_entry.updated_by = request.user
+            saved_entry.save()
+
+            messages.success(request,"Entry saved successfully.")
+            return redirect('alerts:general_alerts_category_list')
+        else:
+            messages.error(request, f"Entry could not be saved: {form.errors.as_text()}")
+    else:
+        form = GeneralAlertsCategoryForm(instance=entry)
+        
+    return render(request, 'parameters_entry_form.html', {
+        'page_name':    page_name,
+        'prev_page':    'General Alerts',
+        'new_url':      reverse('alerts:general_alerts_category_list'),
+        'back_url':     reverse('alerts:general_alerts_category_list'),
+        'form': form
+    })
+
+def general_alerts_category_delete(request, id):
+    entry = get_object_or_404(GeneralAlertsCategory, id=id)
+
+    if request.method == "POST":
+        entry.delete()
+        messages.success(request, "Entry deleted successfully.")
+        return redirect('alerts:general_alerts_category_list')
+
+    return render(request, 'general-alerts/parameters_delete.html', {
+        'entry': entry,
+        'page_name': "General Alerts Category Delete",
+        'back_url': reverse('alerts:general_alerts_category_list')
+    })
+    
+def general_alerts_delete(request, id):
+    entry = get_object_or_404(GeneralAlerts, id=id)
+
+    if request.method == "POST":
+        entry.delete()
+        messages.success(request, "Entry deleted successfully.")
+        return redirect('alerts:general_alerts_category_list')
+
+    return render(request, 'general-alerts/parameters_delete.html', {
+        'entry': entry,
+        'page_name': "General Alerts Category Delete",
+        'back_url': reverse('alerts:general_alerts_category_list')
+    })
+    
+    page_name = "Tropical Weather Alert Entry"
+
+    if request.method == "POST":
+        entry.delete()
+        return redirect('alerts:tropical_alerts_list')  # redirect anywhere you prefer
+
+    return render(request, "tropical-alerts/parameters_delete.html", {
+        "entry": entry,
+        'page_name': page_name,
+        'back_url': reverse('alerts:tropical_alerts_list'),
+        'details': qs
+    })   
+
+class AuditFormMixin:
+
+    """Stamps created_by / updated_by from the logged-in user."""
+
+    def form_valid(self, form):
+        if not form.instance.pk:
+            form.instance.created_by = self.request.user
+        form.instance.updated_by = self.request.user
+        return super().form_valid(form)
+
+def general_alerts_list(request):
+
+    page_name = "General Alerts"
+
+    qs = GeneralAlerts.objects.all().order_by("id")
+
+    table = GeneralAlertsTable(qs)
+    table.empty_text = "No records available"
+    RequestConfig(request).configure(table)
+
+    context = {
+        'page_name': page_name,
+        'prev_page': 'Alerts Dashboard',
+        'table': table,
+        'new_url':  reverse('alerts:general_alerts_entry'),
+        'back_url': reverse('alerts:index'),
+        #'api_url': "/api/pest-risk/",
+    }
+    return render(request, 'general-alerts/parameters_table_list.html', context)
+
+def general_alerts_entry(request, id=None):
+
+    page_name = "General Alerts Category Entry"
+    
+    if id:
+        entry = get_object_or_404(GeneralAlerts, id=id)
+    else:
+        entry = None
+
+    if request.method == 'POST':
+        form = GeneralAlertsForm(request.POST, instance=entry)
+
+        if form.is_valid():
+            saved_entry = form.save(commit=False)
+
+            # New record only
+            if entry is None:
+                saved_entry.created_by = request.user
+
+            # New and updated records
+            saved_entry.updated_by = request.user
+            saved_entry.save()
+
+            messages.success(request,"Entry saved successfully.")
+            return redirect('alerts:general_alerts_list')
+        else:
+            messages.error(request, f"Entry could not be saved: {form.errors.as_text()}")
+    else:
+        form = GeneralAlertsForm(instance=entry)
+
+    return render(request, 'general-alerts/entry_form.html', {
+        'page_name':    page_name,
+        'prev_page':    'General Alerts',
+        'new_url':      reverse('alerts:general_alerts_list'),
+        'back_url':     reverse('alerts:general_alerts_list'),
+        'form': form
+    })
+
+def general_alerts_toggle_is_published(request, id):
+
+    record = get_object_or_404(GeneralAlerts, id=id)
+    record.is_published = not record.is_published
+    record.save(update_fields=["is_published"])
+
+    status = "published" if record.is_published else "unpublished"
+    messages.success(request, f"Record {status} successfully.")
+
+    return redirect("alerts:general_alerts_list")
+
+
 #API endpoint that allows groups to be viewed or edited.
 class CAPAlertsAllViewSet(viewsets.ModelViewSet):
    queryset = CAPAlerts.objects.all()
@@ -352,4 +552,9 @@ class CAPAlertDetailsViewSet(viewsets.ModelViewSet):
 class TropicalAlertsAllViewSet(viewsets.ModelViewSet):
    queryset = TropicalWeatherAlerts.objects.filter(is_published=True)
    serializer_class = TropicalAlertsSerializer
+   http_method_names = ['get', 'head','options']
+
+class GeneralAlertsViewSet(viewsets.ModelViewSet):
+   queryset = GeneralAlerts.objects.filter(is_published=True)
+   serializer_class = GeneralAlertsSerializer
    http_method_names = ['get', 'head','options']

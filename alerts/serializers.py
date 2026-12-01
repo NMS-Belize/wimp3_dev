@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import CAPAlerts, CAPAlertDetails, TropicalWeatherAlertsCategory, TropicalWeatherAlerts
+from .models import CAPAlerts, CAPAlertDetails, GeneralAlerts, TropicalWeatherAlertsCategory, TropicalWeatherAlerts
 
 class CAPAlertsAllSerializer(serializers.ModelSerializer):
     class Meta:
@@ -53,4 +53,9 @@ class TropicalAlertsSerializer(serializers.ModelSerializer):
 class TropicalAlertsCategoriesSerializer(serializers.ModelSerializer):
     class Meta:
         model   = TropicalWeatherAlertsCategory
+        fields  = '__all__'
+
+class GeneralAlertsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model   = GeneralAlerts
         fields  = '__all__'

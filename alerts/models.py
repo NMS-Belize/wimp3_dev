@@ -85,3 +85,52 @@ class CAPAlertDetails(models.Model):
         verbose_name_plural = "CAP Alert Details"
 
     def __str__(self): return self.headline
+
+class AuditModel(models.Model):
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="%(class)s_created",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="%(class)s_updated",
+    )
+    created_datetime = models.DateTimeField(auto_now_add=True)
+    updated_datetime = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
+class GeneralAlertsCategory(AuditModel):
+    category_name = models.CharField(max_length=200)
+
+    class Meta:
+        verbose_name = "General Weather Alerts Category"
+        verbose_name_plural = "General Weather Alerts Categories"
+
+    def __str__(self):
+        return self.category_name
+
+
+class GeneralAlerts(AuditModel):
+    alert_title = models.CharField(max_length=50,blank=True,null=True)
+    alert_category = models.ForeignKey(GeneralAlertsCategory,on_delete=models.SET_NULL,null=True,blank=True,related_name="alerts",)
+    description = models.TextField()
+    alert_icon = models.CharField(max_length=100,blank=True,null=True)
+    alert_color = models.CharField(max_length=50,blank=True,null=True)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "General Weather Alert"
+        verbose_name_plural = "General Weather Alerts"
+
+    def __str__(self):
+        category = self.alert_category or "Uncategorised"
+        return f"{category} - {self.alert_date}"

@@ -1,0 +1,142 @@
+{% extends "base_form.html" %}
+{% load static %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row mb-3">
+        <div class="col-6 d-flex">
+            <label class="form-label" style="width: 200px">Alert Title:</label>
+            {{ form.alert_title }}
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-6 d-flex">
+            <label class="form-label" style="width: 200px">Alert Category:</label>
+            {{ form.alert_category }}
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-6 d-flex">
+            <label class="form-label" style="width: 200px">Description/Content:</label>
+            {{ form.description }}
+        </div>
+    </div>
+    <div class="row mb-3"> 
+        <div class="col d-flex">
+            <label class="form-label" style="width: 200px">Alert Icon:</label>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for radio in form.alert_icon %}
+                        <div>
+                            {{ radio.tag }}
+                            <label class="btn btn-outline-dark" for="{{ radio.id_for_label }}">
+                                {% if radio.data.value %}
+                                    <i class="fa-solid {{ radio.data.value }} me-2" aria-hidden="true"></i>
+                                {% endif %}
+                                {{ radio.choice_label }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% for error in form.alert_icon.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col d-flex">
+            <label class="form-label w-25">Alert Color:</label>
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for radio in form.alert_color %}
+                        <div>
+                            {{ radio.tag }}
+                            <label class="btn btn-outline-{{ radio.data.value|default:'secondary' }}{% if radio.data.value == 'light' %} text-dark{% endif %}" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% for error in form.alert_color.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-6 d-flex">
+            <label class="form-label w-25">&nbsp;</label>
+            <div class="form-check form-switch">
+                {{ form.is_published }}
+                <label class="form-check-label" for="has_user_account">Is Published?</label>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 mb-5">
+        <label class="form-label w-25">&nbsp;</label>
+        <button id="btn_submit" name="submit_action" type="submit" value="continue" class="btn btn-success me-2" >Save & Continue</button>
+        <button id="btn_submit_close" name="submit_action" type="submit" value="close" class="btn btn-primary me-2">Save & Close</button>
+        <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+$(function () {
+
+    function formatAlertColor(option) {
+        if (!option.id) {
+            return option.text;
+        }
+
+        const colors = ["primary", "secondary", "success", "danger","warning", "info", "light", "dark"];
+
+        if (!colors.includes(option.id)) {
+            return option.text;
+        }
+        return $("<span>").addClass("badge text-bg-" + option.id).text(option.text);
+    }
+
+    $('select[data-bs-select="color"]').each(function () {
+        const $select = $(this);
+
+        // Replace any previous generic Select2 initialization.
+        if ($select.hasClass("select2-hidden-accessible")) {
+            $select.select2("destroy");
+        }
+
+        $select.select2({
+            width: "100%",
+            minimumResultsForSearch: Infinity,
+            templateResult: formatAlertColor,
+            templateSelection: formatAlertColor
+        });
+    });
+
+    function formatAlertIcon(option) {
+        if (!option.id) {
+            return option.text;
+        }
+        const $icon = $("<i>")
+            .addClass(option.id).addClass("fa-solid me-2").attr("aria-hidden", "true");
+        return $("<span>").append($icon).append($("<span>").text(option.text));
+    }
+
+    $('select[data-bs-select="icon"]').each(function () {
+        const $select = $(this);
+
+        if ($select.hasClass("select2-hidden-accessible")) {
+            $select.select2("destroy");
+        }
+
+        $select.select2({
+            width: "100%",
+            minimumResultsForSearch: Infinity,
+            templateResult: formatAlertIcon,
+            templateSelection: formatAlertIcon
+        });
+    });
+
+});
+</script>
+{% endblock %}

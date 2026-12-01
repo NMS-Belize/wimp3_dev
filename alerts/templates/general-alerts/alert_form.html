@@ -1,0 +1,181 @@
+{% extends "base_form.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-4">
+        <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            {% if field.name == "is_published" %}
+            <div class="form-check mb-3">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            </div>
+            {% else %}
+            <div class="form-group d-flex mb-3">
+                <label class="form-label me-5" for="{{ field.id_for_label }}" style="width: 200px;">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endfor %}
+
+            <button type="submit" class="btn btn-primary" name="btn_submit">Save & Continue</button>
+            <button type="submit" class="btn btn-primary" name="btn_save_close">Save & Close</button>
+            <a href="{% url 'alerts:general_alerts_list' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+    <div class="col-4">
+        <div class="card mb-3">
+            <div class="card-header fw-semibold"><i class="fas fa-palette me-1"></i> Alert Colours</div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex align-items-center mb-2">
+                        <span class="badge text-bg-primary me-2" style="min-width: 5.5rem;">Primary</span>
+                        <span>General information or routine notices</span>
+                    </li>
+                    <li class="d-flex align-items-center mb-2">
+                        <span class="badge text-bg-secondary me-2" style="min-width: 5.5rem;">Secondary</span>
+                        <span>Minor or background updates</span>
+                    </li>
+                    <li class="d-flex align-items-center mb-2">
+                        <span class="badge text-bg-success me-2" style="min-width: 5.5rem;">Success</span>
+                        <span>All clear, alert cancelled, or conditions improving</span>
+                    </li>
+                    <li class="d-flex align-items-center mb-2">
+                        <span class="badge text-bg-danger me-2" style="min-width: 5.5rem;">Danger</span>
+                        <span>Severe or life-threatening conditions, take action</span>
+                    </li>
+                    <li class="d-flex align-items-center mb-2">
+                        <span class="badge text-bg-warning me-2" style="min-width: 5.5rem;">Warning</span>
+                        <span>Potentially hazardous conditions, be prepared</span>
+                    </li>
+                    <li class="d-flex align-items-center mb-2">
+                        <span class="badge text-bg-info me-2" style="min-width: 5.5rem;">Info</span>
+                        <span>Advisories and situational awareness</span>
+                    </li>
+                    <li class="d-flex align-items-center mb-2">
+                        <span class="badge text-bg-light border me-2" style="min-width: 5.5rem;">Light</span>
+                        <span>Low-priority or neutral notices</span>
+                    </li>
+                    <li class="d-flex align-items-center">
+                        <span class="badge text-bg-dark me-2" style="min-width: 5.5rem;">Dark</span>
+                        <span>Official statements or special bulletins</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script type="text/javascript">
+document.addEventListener("DOMContentLoaded", function () {
+
+  // Renderers: return a DOM node for an option's value/text
+  const renderers = {
+
+    icon(value, text) {
+
+      const el = document.createElement("span");
+
+      if (value) {
+        const i = document.createElement("i");
+        i.className = `fas ${value} fa-fw me-2`;   // use "fa-solid" for FA6
+        el.appendChild(i);
+      }
+
+      el.appendChild(document.createTextNode(text));
+      return el;
+    },
+    color(value, text) {
+        
+        const el = document.createElement("span");
+
+        if (value) {
+        const badge = document.createElement("span");
+        const dark = ["light", "warning", "info"].includes(value);
+        badge.className = `badge bg-${value} ${dark ? "text-dark" : "text-white"} border me-2`;
+        badge.style.minWidth = "4.5rem";
+        badge.textContent = value;
+        el.appendChild(badge);
+        }
+        el.appendChild(document.createTextNode(text));
+        return el;
+        },
+    };
+
+  document.querySelectorAll("select[data-bs-select]").forEach(select => {
+    const render = renderers[select.dataset.bsSelect];
+    const placeholder = (select.querySelector('option[value=""]') || {}).textContent || "Select...";
+
+    // Wrapper + toggle button + menu
+    const wrapper = document.createElement("div");
+    wrapper.className = "dropdown";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "form-select text-start";
+    button.setAttribute("data-bs-toggle", "dropdown");
+    button.setAttribute("aria-expanded", "false");
+
+    const menu = document.createElement("ul");
+    menu.className = "dropdown-menu ";
+    //menu.style.maxHeight = "320px";
+    menu.style.overflowY = "auto";
+
+        function addOption(opt) {
+            if (!opt.value) return;                       // skip the empty placeholder
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            a.href = "#";
+            a.className = "dropdown-item";
+            a.dataset.value = opt.value;
+            a.appendChild(render(opt.value, opt.textContent));
+            
+            a.addEventListener("click", e => {
+                e.preventDefault();
+                select.value = opt.value;
+                select.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+
+            li.appendChild(a);
+            menu.appendChild(li);
+        }
+
+        Array.from(select.children).forEach(child => {
+            if (child.tagName === "OPTGROUP") {
+                const h = document.createElement("li");
+                h.innerHTML = '<h6 class="dropdown-header"></h6>';
+                h.firstChild.textContent = child.label;
+                menu.appendChild(h);
+                Array.from(child.children).forEach(addOption);
+            } 
+            else {
+                addOption(child);
+            }
+        });
+
+        // Keep button label + active item in sync with the hidden select
+        function sync() {
+            const opt = select.options[select.selectedIndex];
+            button.replaceChildren(opt && opt.value ? render(opt.value, opt.textContent) : document.createTextNode(placeholder));
+            menu.querySelectorAll(".dropdown-item").forEach(a => a.classList.toggle("active", a.dataset.value === select.value));
+        }
+
+        select.addEventListener("change", sync);
+
+        // Build it
+        select.classList.add("d-none");
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.append(button, menu, select);
+        sync();
+    });
+});
+</script>
+{% endblock %}

@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404
 
 User = get_user_model()
 
-from .models import CAPAlerts, CAPAlertDetails, TropicalWeatherAlertsCategory, TropicalWeatherAlerts
+from .models import CAPAlerts, CAPAlertDetails, GeneralAlertsCategory, TropicalWeatherAlertsCategory, TropicalWeatherAlerts, GeneralAlerts
 
 class TropicalWeatherALertsCategoryTable(tables.Table):
 
@@ -259,3 +259,62 @@ class CAPAlertsTable(tables.Table):
             print(TypeError)
 
         return exp_date
+
+
+class GeneralAlertsCategoryTable(tables.Table):
+
+    category_name = tables.Column(verbose_name="Category Name", attrs={"th": {"style": "","class": ""}, "td": {"style": "","class": ""}})
+
+    edit        = tables.Column(empty_values=(), verbose_name="Edit",attrs={"th": {"style": "width:40px;","class": "text-center"}, "td": {"style": "","class": "col_edit"}})
+    delete      = tables.Column(empty_values=(), verbose_name="Delete",attrs={"th": {"style": "width:40px;","class": "col_edit"},"td": {"style": "","class": "col_delete"}})
+    id          = tables.Column(verbose_name="ID",attrs={"th": {"style": "width:80px;","class": "col_id"}, "td": {"style": "","class": "col_id"}})
+
+    class Meta:
+        model = GeneralAlertsCategory
+        template_name = "django_tables2/bootstrap5.html"
+        fields = ("edit","category_name","id","delete")
+        #fields = ("alert_date", "alert_category", "description", "is_published")
+        #sequence = ("alert_date", "alert_category", "description", "is_published")
+        attrs = {"class": "table table-striped table-hover tbl_wimp3"}
+
+    def render_edit(self, record):
+        url = reverse("alerts:general_alerts_category_entry", args=[record.id])
+        return format_html('<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>', url)
+
+    def render_delete(self, record):
+        url = reverse("alerts:general_alerts_category_delete", args=[record.id])
+        return format_html('<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>', url)
+    
+    '''def render_actions(self, record):
+        url = reverse("alerts:general_alerts_entry_update", kwargs={"pk": record.pk})
+        return format_html('<a href="{}" class="btn btn-sm btn-primary">Edit</a>', url)'''
+
+class GeneralAlertsTable(tables.Table):
+    alert_category  = tables.Column(verbose_name="Category", default="Uncategorised",attrs={"th": {"style": "width:150px;","class": ""}, "td": {"style": "","class": ""}})
+    description     = tables.Column(verbose_name="Description",attrs={"th": {"style": "","class": "text-center"}, "td": {"style": "","class": ""}})
+
+    is_published        = tables.TemplateColumn(template_name="general-alerts/publish_toggle.html", verbose_name="Status", orderable=False, 
+                                attrs={"th": {"style": "width:75px;", "class": "text-center "},"td": {"style": "","class": "text-center"}})
+
+    edit        = tables.Column(empty_values=(), verbose_name="Edit",attrs={"th": {"style": "width:40px;","class": "text-center"}, "td": {"style": "","class": "col_edit"}})
+    delete      = tables.Column(empty_values=(), verbose_name="Delete",attrs={"th": {"style": "width:40px;","class": "col_edit"},"td": {"style": "","class": "col_delete"}})
+    id          = tables.Column(verbose_name="ID",attrs={"th": {"style": "width:80px;","class": "col_id"}, "td": {"style": "","class": "col_id"}})
+
+    class Meta:
+        model = GeneralAlerts
+        template_name = "django_tables2/bootstrap5.html"
+        fields = ("edit","description","alert_category","is_published")
+        attrs = {"class": "table table-striped table-hover tbl_wimp3"}
+
+    def render_edit(self, record):
+        url = reverse("alerts:general_alerts_entry", args=[record.id])
+        return format_html('<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>', url)
+    
+    def render_description(self, record):
+        url = reverse("alerts:general_alerts_entry", args=[record.id])
+        text = record.description if len(record.description) <= 80 else f"{record.description[:77]}..."
+        return format_html('<a href="{}" class="btn_edit">{}</a>', url, text)
+
+    def render_delete(self, record):
+        url = reverse("alerts:general_alerts_delete", args=[record.id])
+        return format_html('<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>', url)
