@@ -16,16 +16,18 @@ class UserEntryForm(forms.ModelForm):
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'type': 'text', 'width': '100%'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control', 'type': 'text', 'width': '100%'}),
             'email': forms.EmailInput(attrs={'class': 'form-control', 'type': 'email', 'width': '100%'}),
+            'is_active': forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            'is_staff': forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
 
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
 
-            for name, field in self.fields.items():
+            '''for name, field in self.fields.items():
                 if name in ("is_active", "is_staff"):
                     field.widget.attrs["class"] = "form-check-input"
                 else:
-                    field.widget.attrs["class"] = "form-control"
+                    field.widget.attrs["class"] = "form-control"'''
 
             #self.fields["password1"].help_text = ""
 

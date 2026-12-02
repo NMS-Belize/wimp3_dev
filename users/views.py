@@ -81,6 +81,7 @@ def user_entry(request, id=None):
         'id' : id,
         'form': form,
         'page_name': page_name,
+        'prev_page':    'User Dashboard',
         'new_url':  reverse('users:user_entry'),
         'back_url': reverse('users:user_list'),
     }
@@ -107,6 +108,7 @@ def user_entry_details(request, id=None):
         'id' : id,
         "user_form": user_form,
         "profile_form": profile_form,
+        'prev_page':    'User',
         #'entry': entry,
         'page_name': page_name,
         #'new_url':  reverse('radar:radar_image_entry'),
@@ -118,7 +120,7 @@ def user_entry_details(request, id=None):
 def user_list(request, id=None):
 
     page_name = "Users"
-    qs = User.objects.all().order_by('id')
+    qs = User.objects.all().order_by('username')
     table = UserTable(qs)
     RequestConfig(request, paginate={"per_page": 25}).configure(table)
 

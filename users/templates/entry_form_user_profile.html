@@ -1,28 +1,89 @@
-{% extends "base.html" %}
-{% block title %}{{ page_name }} | WIMP3 | NMS Belize{% endblock %}
+{% extends "base_form.html" %}
 {% load static %}
 {% block content %}
-<div class="row mb-3">
-    <div class="col-12 text-end">
-        <a class="btn btn-primary" href="{{ back_url }}"><i class="fa-solid fa-arrow-left"></i>&nbsp;Back to {{ page_name }} Listing</a>
-    </div>
-</div>
 <div class="row">
     <div class="col-12">
-        <form method="post" id="frm_entry_form" name="frm_entry_form" class="wimp3_form "><!-- d-flex flex-row align-items-start -->
+        <form method="post"class="wimp3_form mb-5"><!-- d-flex flex-row align-items-start -->
             {% csrf_token %}
             
             {{ user_form.non_field_errors }}
             {{ profile_form.non_field_errors }}
 
-            {% for field in user_form %}
+            <div class="row mb-3">
+                <div class="col-4">
+                    <label class="d-block form-label">Username:</label>
+                    {{ user_form.username }}
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <div class="me-3">
+                        <label class="d-block form-label">First Name:</label>
+                        {{ user_form.first_name }}
+                    </div>
+                    <div class="me-3">
+                        <label class="d-block form-label">Last Name:</label>
+                        {{ user_form.last_name }}
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <div class="me-3">
+                        <label class="d-block form-label">Email:</label>
+                        {{ user_form.email }}
+                    </div>
+                    <div class="me-3">
+                        <label class="d-block form-label">Phone:</label>
+                        {{ profile_form.phone }}
+                    </div>
+                </div>
+                
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <div class="form-check form-switch me-5 align-self-center">
+                        {{ user_form.is_active }}
+                        <label class="form-check-label">Active</label>
+                    </div>
+                    <div class="form-check form-switch me-4 w-25 align-self-center">
+                        {{ user_form.is_staff }}
+                        <label class="form-check-label">Staff Status (Access to DJango Admin)</label>
+                    </div>
+                </div>
+                
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <div class="me-3">
+                        <label class="d-block form-label">Section:</label>
+                        {{ profile_form.department }}
+                    </div>
+                    <div class="">
+                        <label class="d-block form-label">Job Title:</label>
+                        {{ profile_form.job_title }}
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <input id="btn_submit" type="submit" value="Submit" class="btn ms-2 me-1" />
+                    <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
+                </div>
+            </div>
+
+            <!--{% for field in user_form %}
             <div class="mb-3">
                 {% if field.field.widget.input_type == "checkbox" %}
-                <div class="form-check">
+                <div class="form-check form-switch me-4">
+                        {{ field }}
+                        {{ field.label_tag }}
+                    </div>-->
+                <!--<div class="form-check">
                     {{ field }}
                     {{ field.label_tag }}
-                </div>
-                {% else %}
+                </div>-->
+                <!--{% else %}
                     {{ field.label_tag }}
                     {{ field }}
                  {% endif %}
@@ -33,10 +94,10 @@
                 </div>
                 {% endfor %}
             </div>
-            {% endfor %}
+            {% endfor %}-->
 
 
-            {% for field in profile_form %}
+            <!--{% for field in profile_form %}
         <div class="mb-3">
             {{ field.label_tag }}
             {{ field }}
@@ -47,8 +108,8 @@
                 </div>
             {% endfor %}
         </div>
-    {% endfor %}
-            <li><input id="btn_submit" type="submit" value="Submit" class="btn ms-2" /></li>
+    {% endfor %}-->
+
         </form>
     </div>
 </div>
