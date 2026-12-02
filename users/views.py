@@ -81,9 +81,8 @@ def user_entry(request, id=None):
         'id' : id,
         'form': form,
         'page_name': page_name,
-        #'new_url':  reverse('radar:radar_image_entry'),
-        #'back_url': reverse('radar:radar_images_list'),
-        #'api_url':  reverse('radarimages-list'),
+        'new_url':  reverse('users:user_entry'),
+        'back_url': reverse('users:user_list'),
     }
     return render(request, 'entry_form_new_user.html', context)
 
