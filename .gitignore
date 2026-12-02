@@ -47,3 +47,5 @@ file_manager/
 Thumbs.db
 
 .env
+
+untracked/
