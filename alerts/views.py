@@ -281,7 +281,7 @@ def tropical_alerts_list(request, id=None):
         'back_url': reverse('alerts:index'),
         #'api_url': "/api/pest-risk/",
     }
-    return render(request, 'tropical-alerts/parameters_table_list.html', context)
+    return render(request, 'tropical-alerts/table_list.html', context)
 
 @login_required
 def tropical_alerts_entry(request, id=None):

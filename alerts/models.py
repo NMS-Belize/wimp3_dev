@@ -125,6 +125,7 @@ class GeneralAlerts(AuditModel):
     description = models.TextField()
     alert_icon = models.CharField(max_length=100,blank=True,null=True)
     alert_color = models.CharField(max_length=50,blank=True,null=True)
+    webpage_placement = models.CharField(max_length=50,blank=True,null=True)
     is_published = models.BooleanField(default=False)
 
     class Meta:

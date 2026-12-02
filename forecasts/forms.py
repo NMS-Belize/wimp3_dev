@@ -14,10 +14,7 @@ from .models import (DistrictForecast, DistrictForecastDetails, DistrictForecast
                      TideLevelCategory, TideDayCategory,
                      ForecastMarine, ForecastMarineCategory, ForecastMarineDetailsCategory
 )
-from alerts.models import CAPAlertDetails, CAPAlerts
-
-from django_toggle_switch_widget.widgets import DjangoToggleSwitchWidget
-from django.core.exceptions import ValidationError
+from alerts.models import CAPAlertDetails
 
 from django.db.models.functions import Lower
 from django.db.models import Q

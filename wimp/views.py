@@ -70,7 +70,7 @@ def dashboard(request):
             "url_view": reverse("alerts:index"),
             #"url_add": reverse("observations:weather_code_entry"),
             "image": static("/button_icons/rain-burst.png"),
-            "text": "Weather Alerts",
+            "text": "Alerts & Messages",
             "permission_view": "alerts.view_capalerts",
             #"permission_add": "observations.add_weathercodes",
         },
@@ -88,6 +88,14 @@ def dashboard(request):
             "image": static("/button_icons/radar.png"),
             "text": "Radar Images",
             "permission_view": "radar.view_radarimages",
+            #"permission_add": "observations.add_weathercodes",
+        },
+        {
+            "url_view": reverse("nmswebsite:index"),
+            #"url_add": reverse("radar:radar_images_list"),
+            "image": static("/button_icons/webpage.png"),
+            "text": "Website Settings",
+            "permission_view": "nmswebsite.view_websitepages",
             #"permission_add": "observations.add_weathercodes",
         }
     ]

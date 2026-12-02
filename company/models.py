@@ -33,6 +33,12 @@ class Company(models.Model):
     registration_number = models.CharField(max_length=100,blank=True,null=True,unique=True)
     tax_id_number = models.CharField(max_length=100,blank=True,null=True,unique=True)
 
+    apps = models.ManyToManyField(
+        'CompanyApp',
+        blank=True,
+        related_name='companies'
+    )
+
     is_active       = models.BooleanField(default=True)
 
     created_by          = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True,related_name="company_created")
@@ -48,4 +54,11 @@ class Company(models.Model):
     def __str__(self):
         return self.company_name
 
-    
+class CompanyApp(models.Model):
+    app_name = models.CharField(max_length=100)
+    app_label = models.CharField(max_length=100, unique=True)
+    icon = models.CharField(max_length=100, blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.app_name

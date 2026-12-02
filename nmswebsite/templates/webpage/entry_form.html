@@ -1,0 +1,71 @@
+{% extends "base_form.html" %}
+{% block content %}
+{{ form.media }}
+<div class="row">
+    <div class="col-12">
+        <form method="post" class="wimp3_form">
+            {% csrf_token %}
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <div class="me-3">
+                        <label class="d-block form-label">Page Title:</label>
+                        {{ form.page_title }}
+                    </div>
+                    <div class="me-3">
+                        <label class="d-block form-label">Page URL:</label>
+                        {{ form.page_url }}
+                    </div>
+                    <div class="me-3">
+                        <label class="d-block form-label">Parent Page:</label>
+                        {{ form.parent_page }}
+                    </div>
+                    <div class="me-3">
+                        <label class="d-block form-label">Display Order:</label>
+                        {{ form.page_order }}
+                    </div>
+                    <div class="me-3">
+                        <label class="d-block form-label">Navigation Menu:</label>
+                        {{ form.website_menu }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <div class="me-3">
+                        <label class="d-block form-label">Icon Class:</label>
+                        {{ form.icon_class }}
+                    </div>
+                    <div class="form-check form-switch me-4">
+                        {{ form.hide_title }}
+                        <label class="form-check-label">Hide Title?</label>
+                    </div>
+                    <div class="form-check form-switch me-4">
+                        {{ form.is_published }}
+                        <label class="form-check-label">Is Published?</label>
+                    </div>
+                    <div class="form-check form-switch me-4">
+                        {{ form.target_blank }}
+                        <label class="form-check-label">Open in new Tab?</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        {{ form.disable_link }}
+                        <label class="form-check-label">Disable Link?</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12">
+                    {{ form.page_content }}
+                    {{ form.page_content.errors }}
+                </div>
+                <div class="col-12 mt-3">
+                    <button id="btn_submit" name="submit_action" type="submit" value="continue" class="btn btn-success me-2" >Save & Continue</button>
+                    <button id="btn_submit_close" name="submit_action" type="submit" value="close" class="btn btn-primary me-2">Save & Close</button>
+                    <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

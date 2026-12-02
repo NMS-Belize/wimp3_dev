@@ -331,13 +331,30 @@ class ForecastGeneralTable(tables.Table):
         
         return format_html(link_html, url, pdf_class)
     
-    def render_delete(self, record):
+    '''def render_delete(self, record):
         if record.is_published:
             link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-trash"></i></span>'
             url         = None
         else:
             link_html   = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
             url         = reverse("forecasts:general_forecast_delete", args=[record.id])
+
+        return format_html(link_html, url)'''
+
+    def render_delete(self, record):
+    
+        user = self.request.user
+
+        link_html = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
+        url = reverse("forecasts:general_forecast_delete", args=[record.id])
+
+        '''if not user.has_perm("forecasts.delete_forecastdiscussion"):
+            link_html = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url = 'javascript:void(0)'''
+
+        if record.is_published or not user.has_perm("forecasts.delete_forecastgeneral"):
+            link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url         = None
 
         return format_html(link_html, url)
 
@@ -1048,13 +1065,26 @@ class ForecastMarineTable(tables.Table):
         
         return format_html(link_html, url, pdf_class,  target)
 
-    def render_delete(self, record):
+    '''def render_delete(self, record):
         if record.is_published:
             link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-trash"></i></span>'
             url         = None
         else:
             link_html   = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
             url         = reverse("forecasts:marine_forecast_delete", args=[record.id])
+
+        return format_html(link_html, url)'''
+
+    def render_delete(self, record):
+        
+        user = self.request.user
+
+        link_html = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
+        url = reverse("forecasts:marine_forecast_delete", args=[record.id])
+
+        if record.is_published or not user.has_perm("forecasts.delete_forecastmarine"):
+            link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url         = None
 
         return format_html(link_html, url)
 
@@ -1249,17 +1279,28 @@ class DistrictForecastTable(tables.Table):
         
         return format_html(link_html, url, pdf_class)
     
-    def render_delete(self, record):
+    '''def render_delete(self, record):
         #link_html   = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
         url         = reverse("forecasts:district_forecast_delete", args=[record.id])
 
         if record.is_published:
             return format_html('<i class="fa-solid fa-ban text-secondary text-opacity-25 fa-lg"></i>')
         else:
-            return format_html('<a href="{}" class="btn_delete"><i class="fa-solid fa-solid fa-trash"></i></a>',url)
+            return format_html('<a href="{}" class="btn_delete"><i class="fa-solid fa-solid fa-trash"></i></a>',url)'''
         
 
-        #return format_html(link_html, url)
+    def render_delete(self, record):
+                
+        user = self.request.user
+
+        link_html = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
+        url = reverse("forecasts:district_forecast_delete", args=[record.id])
+
+        if record.is_published or not user.has_perm("forecasts.delete_districtforecast"):
+            link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url         = None
+
+        return format_html(link_html, url)
 
 class DistrictForecastDetailsTable(tables.Table):
 
@@ -1688,15 +1729,19 @@ class MunicipalityForecastTable(tables.Table):
         link_html   = '<a href="{}" class="{}" target="_blank"><i class="fa-solid fa-file-pdf"></i></a>'
         
         return format_html(link_html, url, pdf_class)'''
-    
-    def render_delete(self, record):
-        #link_html   = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
-        url         = reverse("forecasts:municipality_forecast_delete", args=[record.id])
 
-        if record.is_published:
-            return format_html('<i class="fa-solid fa-ban text-secondary text-opacity-25 fa-lg"></i>')
-        else:
-            return format_html('<a href="{}" class="btn_delete"><i class="fa-solid fa-solid fa-trash"></i></a>',url)
+    def render_delete(self, record):
+            
+        user = self.request.user
+
+        link_html = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
+        url = reverse("forecasts:municipality_forecast_delete", args=[record.id])
+
+        if record.is_published or not user.has_perm("forecasts.delete_municipalityforecast"):
+            link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url         = None
+
+        return format_html(link_html, url)
 
 class MunicipalityForecastDetailsTable(tables.Table):
     municipality_area = tables.Column(verbose_name="Municipality")
@@ -1752,111 +1797,3 @@ class MunicipalityForecastDetailsTable(tables.Table):
     def render_icon_night(self, record):
         return self.render_field(record, "icon_night")
     
-'''class MunicipalityForecastDetailsTable(tables.Table):
-
-    #edit            = tables.Column(empty_values=(), verbose_name="Edit",attrs={"th": {"style": "width:60px;","class": "col_edit text-center"},"td": {"style": "","class": "col_edit text-center"}})
-    
-    municipality_area        = tables.Column(verbose_name="Municipality",attrs={"th": {"style": "width:180px;","class": ""},"td": {"style": "","class": "fw-bold text-decoration-none align-middle"}})
-    temp_max        = tables.Column(verbose_name="TEMP °F (MAX)",attrs={"th": {"style": "width:120px;","class": ""},"td": {"style": "","class": "align-middle"}})
-    temp_min        = tables.Column(verbose_name="TEMP °F (MIN)",attrs={"th": {"style": "width:120px;","class": ""},"td": {"style": "","class": "align-middle"}})
-    
-    wind_speed      = tables.Column(verbose_name="Winds (Kts)",empty_values=(),attrs={"th": {"style": "width:150px;","class": ""},"td": {"style": "","class": "align-middle"} })
-    wind_condition  = tables.Column(verbose_name="Wind Condition",empty_values=(),attrs={"th": {"style": "width:200px","class": ""},"td": {"style": "","class": "align-middle"} })
-
-    weather_condition = tables.Column(verbose_name="Weather Conditions", empty_values=(), attrs={"th": {"style": "width:350px;","class": ""},"td": {"style": "","class": "align-middle"}})
-
-    icon_day        = tables.Column(verbose_name="Icon (Day)", empty_values=(), attrs={"th": {"style": "","class": ""},"td": {"style": "","class": "pe-4 align-middle"},  })
-    icon_night      = tables.Column(verbose_name="Icon (Night)", empty_values=(), attrs={"th": {"style": "","class": ""},"td": {"style": "","class": "pe-4 align-middle"}})
-
-    class Meta:
-        model = MunicipalityForecastDetails
-        template_name = "django_tables2/bootstrap4.html"  # or bootstrap5
-        fields      = ("municipality_area","temp_max","temp_min","wind_speed","wind_condition","weather_condition","icon_day","icon_night")
-        
-        # Add table ID and class here
-        attrs = {
-            "class": "table table-striped table-condensed table-hover tbl_wimp3",
-        }
-
-    def render_temp_max(self, value, record):
-        return table_format_html('<input type="text" class="form-control form-control inline-edit" data-id="{}" data-field="temp_max" value="{}">', record.id, value if value is not None else "")
-
-    def render_temp_min(self, value, record):
-        return table_format_html('<input type="text" class="form-control form-control inline-edit" data-id="{}" data-field="temp_min" value="{}">', record.id, value if value is not None else "")
-
-    def render_wind_speed(self, record):
-        
-        options = []
-        options.append(format_html('<option value="">-----------</option>'))
-
-        for item in WindSpeed.objects.all(): 
-            if str(record.wind_speed_id) == str(item.id) or str(record.wind_speed) == str(item.description):
-                print(record.wind_speed)
-                options.append(format_html('<option value="{}" selected="selected">{}</option>', item.id, item.description))
-            else:
-                options.append(format_html('<option value="{}">{}</option>', item.id, item.description))
-
-        options_html = format_html_join("", "{}",((option,) for option in options))
-
-        return format_html('<select class="form-select wind-speed inline-edit" data-id="{}" data-value="{}" data-field="wind_speed" style="width:100%;">{}</select>', record.id, record.wind_speed_id, options_html)
-    
-    def render_wind_condition(self, record):
-    
-        options = []
-        options.append(format_html('<option value="">-----------</option>'))
-
-        for item in WindCondition.objects.all():
-            if str(record.wind_condition_id) == str(item.id) or str(record.wind_condition) == str(item.description):
-                options.append(format_html('<option value="{}" selected="selected">{}</option>', item.id, item.description))
-            else:
-                options.append(format_html('<option value="{}">{}</option>', item.id, item.description))
-
-        options_html = format_html_join("", "{}",((option,) for option in options))
-
-        return format_html('<select class="form-select wind-condition inline-edit" data-id="{}" data-field="wind_condition" style="width:100%;">{}</select>', record.id, options_html)
-    
-    def render_weather_condition(self, record):
-        #return record.weather_condition.description
-    
-        options = []
-        options.append(format_html('<option value="">-----------</option>'))
-
-        for item in WeatherConditions.objects.all():
-            if str(record.weather_condition) == str(item.id) or str(record.weather_condition) == str(item.description):
-                options.append(format_html('<option value="{}" selected="selected">{}</option>', item.id, item.description))
-            else:
-                options.append(format_html('<option value="{}">{}</option>', item.id, item.description))
-
-        options_html = format_html_join("", "{}",((option,) for option in options))
-
-        return format_html('<select class="form-select weather-condition inline-edit" data-id="{}" data-field="weather_condition" style="width:100%;">{}</select>', record.id, options_html)
-
-    def render_icon_day(self, value, record):
-
-        options = []
-        options.append(format_html('<option value="">-----------</option>'))
-
-        for item in WeatherIcons.objects.all():
-            if str(record.icon_day) == str(item.id) or str(record.icon_day) == str(item.name):
-                options.append(format_html('<option value="{}" selected="selected">{}</option>', item.id, item.name))
-            else:
-                options.append(format_html('<option value="{}" data-image="{}">{}</option>', item.id, item.image_day, item.name))
-
-        options_html = format_html_join("", "{}",((option,) for option in options))
-
-        return format_html('<select class="form-select image-day weather-icon-select inline-edit" data-id="{}" data-field="image_day" style="width:100%;">{}</select>', record.id, options_html)
-       
-    def render_icon_night(self, value, record):
-    
-        options = []
-        options.append(format_html('<option value="">-----------</option>'))
-
-        for item in WeatherIcons.objects.all():
-            if str(record.icon_day) == str(item.id) or str(record.icon_night) == str(item.name):
-                options.append(format_html('<option value="{}" selected="selected">{}</option>', item.id, item.name))
-            else:
-                options.append(format_html('<option value="{}" data-image="{}">{}</option>', item.id, item.image_night, item.name))
-
-        options_html = format_html_join("", "{}",((option,) for option in options))
-
-        return format_html('<select class="form-select image-night weather-icon-select inline-edit" data-id="{}" data-field="image_night" style="width:100%;">{}</select>', record.id, options_html)'''

@@ -125,6 +125,16 @@ def index(request):
             "permission_delete": "forecasts.delete_municipalityforecast",
         },
         {
+            "url_view": reverse("forecasts:municipality_forecast_list"),
+            "url_add": reverse("forecasts:municipality_forecast_entry"),
+            "image": static("/button_icons/municipality.png"),
+            "text": "Daily Forecast",
+            "permission_view": "forecasts.view_municipalityforecast",
+            "permission_add": "forecasts.add_municipalityforecast",
+            "permission_change": "forecasts.change_municipalityforecast",
+            "permission_delete": "forecasts.delete_municipalityforecast",
+        },
+        {
             "url_view": reverse("forecasts:discussion_list"),
             "url_add": reverse("forecasts:discussion_entry"),
             "image": static("/button_icons/qa.png"),

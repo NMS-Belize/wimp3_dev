@@ -716,4 +716,37 @@ class MunicipalityForecastDetails(models.Model):
     def __str__(self):
         return str(self.municipality_area)
 
-    
+class ForecastDaily(models.Model):
+    forecast_date = models.DateField(blank=True, null=True)
+    forecast_image = models.CharField(max_length=255, blank=True)
+    forecast_image_night = models.CharField(max_length=255, blank=True)
+    forecast_description = models.TextField(blank=True)
+
+    light_variable = models.IntegerField(blank=True, null=True)
+    wind_speed = models.CharField(max_length=255, blank=True)
+    wind_direction = models.CharField(max_length=100, blank=True)
+    wind_condition = models.CharField(max_length=20, blank=True)
+    wind_caution = models.IntegerField(blank=True, null=True)
+
+    temp_caution = models.IntegerField(blank=True, null=True)
+    coast_high = models.CharField(max_length=255, blank=True)
+    coast_low = models.CharField(max_length=255, blank=True)
+    temp_caution_in = models.IntegerField(blank=True, null=True)
+    inland_high = models.CharField(max_length=255, blank=True)
+    inland_low = models.CharField(max_length=255, blank=True)
+
+    forecaster_id = models.IntegerField(blank=True, null=True)
+    publish_to_web = models.BooleanField(blank=True, null=True)
+    created_by = models.IntegerField(blank=True, null=True)
+    created_time = models.DateTimeField(blank=True, null=True)
+    updated_by = models.CharField(max_length=255, blank=True)
+    updated_time = models.DateTimeField(blank=True, null=True)
+    auto_update = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        verbose_name = "Daily Forecast"
+        verbose_name_plural = "Daily Forecasts"
+        ordering = ["-forecast_date"]
+
+    def __str__(self):
+        return f"Daily forecast for {self.forecast_date}" 

@@ -70,7 +70,7 @@ INSTALLED_APPS = [
     'observations.apps.ObservationsConfig',
     'forecasts.apps.ForecastsConfig',
     'system_core.apps.SystemCoreConfig',
-    'nmswebsite',
+    'nmswebsite.apps.NmswebsiteConfig',
     "file_manager",
     'django.contrib.admin',
     'django.contrib.auth',
@@ -114,6 +114,7 @@ CKEDITOR_5_CONFIGS = {
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -236,10 +237,9 @@ USE_TZ          = True
 
 STATIC_URL = '/static/'
 
-#STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
-STATICFILES_DIRS = [ BASE_DIR / "static",  # Or specify the path to your project-level static directory
-]
+STATICFILES_DIRS = [ BASE_DIR / "static" ] # Or specify the path to your project-level static directory
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

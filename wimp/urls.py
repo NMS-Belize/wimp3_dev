@@ -16,6 +16,7 @@ from forecasts import views as forecasts_views
 from observations import views as observations_views
 from alerts import views as alert_views
 from radar import views as radar_views
+from nmswebsite import views as website_views
 from system_core import views as system_core_views
 from users import views as user_views
 
@@ -54,9 +55,12 @@ router.register('pest-risk',    agro_views.PestRiskViewSet, basename='pestrisk')
 router.register('cap', alert_views.CAPAlertsViewSet, basename='cap')
 router.register('cap-all', alert_views.CAPAlertsAllViewSet, basename='cap-all')
 router.register('tropical-alerts', alert_views.TropicalAlertsAllViewSet, basename='tropical-alerts')
+router.register('general-alerts', alert_views.GeneralAlertsViewSet, basename='general-alerts')
 
 ### RADAR SERVICES API ROUTES ###
 router.register('radar-images', radar_views.RadarImagesViewSet, basename='radarimages')
+
+router.register("website-nav",website_views.WebMenuNavigationViewSet,basename="website-nav")
 
 urlpatterns = [
     
@@ -81,6 +85,7 @@ urlpatterns = [
     path('agro/',           include('agro.urls')),
     path('alerts/',         include('alerts.urls')),
     path("file-manager/",   include("file_manager.urls")),
+    path("website/",        include("nmswebsite.urls")),
     path('radar/',          include('radar.urls')),
     path('users/',          include('users.urls')),
     path('inventory/',      include('inventory.urls')),
