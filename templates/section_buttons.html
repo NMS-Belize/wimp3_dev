@@ -1,10 +1,13 @@
 {% load static %}
-<div class="d-flex justify-content-between bg-wimp-light gap-4 text-uppercase px-4 py-3 fw-bold mb-3">
-    <div>{{ page_name }}</div>
-    <div class="d-flex justify-content-end">
+<div class="d-flex justify-content-between bg-wimp-light gap-4 px-4 py-3 mb-3">
+    <div>
+        <a class="btn-link text-wimp-blue px-2 text-decoration-none fw-bold text-uppercase" href="{% url 'site_home' %}">Home</a><span class="text-muted opacity-50"><i class="fa-solid fa-angles-right fa-sm"></i></span>
         {% if back_url %}
-        <a class="btn-link text-teal-1 px-2 text-decoration-none" href="{{ back_url }}"><i class="fa-solid fa-list"></i>&nbsp;{{ prev_page }}</a>
+        <a class="btn-link text-wimp-blue px-2 text-decoration-none text-uppercase fw-bold" href="{{ back_url }}">{{ prev_page }}</a><span class="text-muted opacity-50"><i class="fa-solid fa-angles-right fa-sm"></i></span>
         {% endif %}
+        <span class="text-muted opacity-75 fw-medium">{{ page_name }}</span>
+    </div>
+    <div class="d-flex justify-content-end fw-bold text-uppercase">
         {% if new_url %}
         <a class="btn-link text-teal-1 px-2 text-decoration-none" href="{{ new_url }}"><i class="fa-regular fa-file"></i>&nbsp;New Entry</a>
         {% endif %}
