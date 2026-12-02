@@ -44,7 +44,6 @@ class Files(models.Model):
 
     thumbnail_image     = models.ImageField(upload_to="file_manager/thumbnails/",blank=True,null=True)
     file_description    = models.TextField(blank=True,null=True)
-
     file_summary = models.TextField(blank=True,null=True)
 
     tags                = models.CharField(max_length=500,blank=True,null=True,help_text="Comma-separated tags")
