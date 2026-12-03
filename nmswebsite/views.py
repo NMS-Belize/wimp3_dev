@@ -29,7 +29,7 @@ def index(request):
         {
             "url_view": reverse("nmswebsite:menu_list"),
             "url_add": reverse("nmswebsite:menu_entry"),
-            "image": static("/button_icons/menu.png"),
+            "image": static("/button_icons/application.png"),
             "text": "Menus",
             "permission_view": "nmswebsite.view_websitemenus",
             "permission_add": "nmswebsite.add_websitemenus",
@@ -191,7 +191,7 @@ def menu_entry(request, id=None):
     else:
         form = WebsiteMenuForm(instance=entry)
 
-    return render(request, 'common/parameters_entry_form.html', {
+    return render(request, 'menu/parameters_entry_form.html', {
         'page_name':    page_name,
         'prev_page':    'Website Dashboard',
         'new_url':      reverse('nmswebsite:menu_entry'),

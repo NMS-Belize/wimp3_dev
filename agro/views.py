@@ -14,6 +14,8 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
 from django.urls import reverse
 
+from django.templatetags.static import static
+
 from django_tables2 import RequestConfig
 from rest_framework import permissions, viewsets
 from rest_framework.pagination import PageNumberPagination
@@ -35,10 +37,100 @@ from system_core.serializers import ZoneSerializer, DistrictSerializer
 
 #################### Create/Define Views ####################
 def index(request):
+
+    buttons_main = [
+        {
+            "url_view": reverse("agro:pest_risk_list"),
+            "url_add": reverse("agro:pest_risk_details_entry", args=[1]),
+            "image": static("/button_icons/smart-farming.png"),
+            "text": "Pest Risk",
+            "permission_view": "agro.view_pestrisk",
+            "permission_add": "agro.add_pestrisk",
+            "permission_change": "agro.change_pestrisk",
+            "permission_delete": "agro.delete_pestrisk"
+        }
+    ]
+
+    buttons_parameters = [
+        {
+            "url_view": reverse("agro:sector_list"),
+            "url_add": reverse("agro:sector_entry"),
+            "image": static("/button_icons/classification.png"),
+            "text_cat": "Pest Risk",
+            "text": "Sector",
+            "permission_view": "agro.view_sector",
+            "permission_add": "agro.add_sector",
+            "parameters_group": 1
+        },
+        {
+            "url_view": reverse("agro:commodity_list"),
+            "url_add": reverse("agro:commodity_entry"),
+            "image": static("/button_icons/commodity.png"),
+            "text_cat": "Pest Risk",
+            "text": "Commodity",
+            "permission_view": "agro.view_commodity",
+            "permission_add": "agro.add_commodity",
+            "parameters_group": 2
+        },
+        {
+            "url_view": reverse("agro:drought_alert_level_list"),
+            "url_add": reverse("agro:drought_alert_level_entry"),
+            "image": static("/button_icons/speedometer.png"),
+            "text_cat": "Pest Risk",
+            "text": "Drought Alert Levels",
+            "permission_view": "agro.view_droughtalertlevel",
+            "permission_add": "agro.add_droughtalertlevel",
+            "parameters_group": 2
+        },
+        {
+            "url_view": reverse("agro:action_items_list"),
+            "url_add": reverse("agro:action_items_entry"),
+            "image": static("/button_icons/action.png"),
+            "text_cat": "Pest Risk",
+            "text": "Actions",
+            "permission_view": "agro.view_pestriskaction",
+            "permission_add": "agro.add_pestriskaction",
+            "parameters_group": 1
+        },
+        {
+            "url_view": reverse("agro:effect_items_list"),
+            "url_add": reverse("agro:effect_items_entry"),
+            "image": static("/button_icons/productivity.png"),
+            "text_cat": "Pest Risk",
+            "text": "Effects",
+            "permission_view": "agro.view_pestriskeffect",
+            "permission_add": "agro.add_pestriskeffect",
+            "parameters_group": 1
+        },
+        {
+            "url_view": reverse("agro:info_items_list"),
+            "url_add": reverse("agro:info_items_entry"),
+            "image": static("/button_icons/pencil.png"),
+            "text_cat": "Pest Risk",
+            "text": "Additional Information",
+            "permission_view": "agro.view_pestriskinfo",
+            "permission_add": "agro.add_pestriskinfo",
+            "parameters_group": 1
+        }
+    ]
+    
+    # Add permission status to each button
+    for button in buttons_main:
+        button["has_permission_view"] = request.user.has_perm(button["permission_view"])
+        button["has_permission_add"] = request.user.has_perm(button["permission_add"])
+
+    for buttonp in buttons_parameters:
+        buttonp["has_permission_view"] = request.user.has_perm(buttonp["permission_view"])
+        buttonp["has_permission_add"] = request.user.has_perm(buttonp["permission_add"])
+
     context = {
-        'page_name': 'Agriculture Services'
-    }
-    return render(request, 'agro_home.html', context) 
+            'page_name': 'Agriculture Services',
+            'buttons_view': buttons_main,
+            'buttons_add':  buttons_main,
+            'buttons_p_view': buttons_parameters,
+            'buttons_p_add': buttons_parameters
+        }
+    return render(request, 'agro_home.html', context)
 
 ############# PEST RISK ENTRY
 def pest_risk_list(request, id=None):

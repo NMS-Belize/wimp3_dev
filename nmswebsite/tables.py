@@ -60,13 +60,10 @@ class WebPagesTable(tables.Table):
 
 class WebMenusTable(tables.Table):
     edit = tables.Column(empty_values=(), verbose_name="Edit",attrs={"th": {"style": "width:75px;","class": "text-center"}, "td": {"style": "","class": "col_edit text-center"}})
-    id = tables.Column(verbose_name="ID",attrs={"th": {"style": "width:75px;","class": ""}, "td": {"style": "","class": ""}})
-    menu_title = tables.Column(verbose_name="Menu Title", attrs={"th": {"style": "width:400px;","class": ""}, "td": {"style": "","class": ""}})
-    menu_url = tables.Column(verbose_name="Menu URL", attrs={"th": {"style": "","class": ""}, "td": {"style": "","class": ""}})
-    parent_menu = tables.Column(verbose_name="Parent Menu", attrs={"th": {"style": "","class": ""}, "td": {"style": "","class": ""}})
-    page_order = tables.Column(verbose_name="Page Order", attrs={"th": {"style": "width:100px;","class": ""}, "td": {"style": "","class": ""}})
+    id = tables.Column(verbose_name="ID",attrs={"th": {"style": "width:75px;","class": "text-end"}, "td": {"style": "","class": "text-end"}})
+    menu_title = tables.Column(verbose_name="Menu Title", attrs={"th": {"style": "","class": ""}, "td": {"style": "","class": ""}})
 
-    is_published        = tables.TemplateColumn(template_name="webpage/publish_toggle.html", verbose_name="Status", orderable=False, 
+    is_published        = tables.TemplateColumn(template_name="webpage/publish_toggle.html", verbose_name="Active", orderable=False, 
                                 attrs={"th": {"style": "width:75px;", "class": "text-center "},
                                        "td": {"style": "","class": "text-center"}}
                             )
@@ -76,7 +73,7 @@ class WebMenusTable(tables.Table):
     class Meta:
         model = WebMenus
         template_name = "django_tables2/bootstrap5.html"  # or bootstrap5
-        fields = ("edit","menu_title", "menu_url","parent_menu","is_published","page_order","id","delete")
+        fields = ("edit","menu_title","is_published","id","delete")
 
         # Add table HTML id and CSS classes here
         attrs = {
@@ -87,10 +84,10 @@ class WebMenusTable(tables.Table):
         url = reverse("nmswebsite:website_page_entry", args=[record.id])
         return format_html('<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>', url)
 
-    def render_page_title(self, record):
-        link_html   = '<a href="{}" class="btn_link p-0 text-decoration-none fw-bold">{}</a>'
+    def render_menu_title(self, record):
+        link_html   = '<a href="{}" class="p-0 text-decoration-none fw-medium">{}</a>'
         url         = reverse("nmswebsite:website_page_entry", args=[record.id])
-        return format_html(link_html, url, record.page_title)
+        return format_html(link_html, url, record.menu_title)
 
     '''def render_delete(self, record):
         url = reverse("nmswebsite:website_page_delete", args=[record.id])

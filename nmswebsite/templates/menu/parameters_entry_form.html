@@ -1,0 +1,31 @@
+{% extends "base_form.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <form method="post" class="wimp3_form">
+            {% csrf_token %}
+            <div class="row mb-3">
+                <div class="col-4">
+                    <label class="d-block form-label">Menu Title:</label>
+                    {{ form.menu_title }}
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <div class="form-check form-switch me-5 align-self-center">
+                        {{ form.is_published }}
+                        <label class="form-check-label">Is Published:</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start align-items-center">
+                    <button id="btn_submit" name="submit_action" type="submit" value="continue" class="btn btn-success me-2" >Save & Continue</button>
+                    <button id="btn_submit_close" name="submit_action" type="submit" value="close" class="btn btn-primary me-2">Save & Close</button>
+                    <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
