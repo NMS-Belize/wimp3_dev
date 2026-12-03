@@ -9,7 +9,7 @@
             <img class="me-3" src="{% static 'button_icons/layout-white.png' %}" alt="Dashboard" width="20px" />
             <span class="hide-on-collapse">Dashboard</span>
         </a>
-        {% if perms.forecasts.view_districtforecast or user.is_superuser %}
+        {% if perms.forecasts.view_forecastgeneral or perms.forecasts.view_districtforecast or user.is_superuser %}
         <a href="{% url 'forecasts:index' %}" class="sidebar-link">
             <!--<i class="fa-solid fa-sun me-3"></i>-->
             <img class="me-3" src="{% static 'button_icons/weather-white.png' %}" alt="Dashboard" width="20px" />
