@@ -232,14 +232,31 @@ class ForecastGeneralTable(tables.Table):
         order_by = "-id"
 
     def render_edit(self, record):
+
+        user = self.request.user
+
         link_html   = '<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>'
         url         = reverse("forecasts:general_forecast_entry", args=[record.id])
+
+        if not user.has_perm("forecasts.edit_forecastgeneral"):
+            link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url         = None
+
         return format_html(link_html, url, record.forecast_date.strftime("%B %d, %Y"))
 
     def render_forecast_date(self, record):
+
+        user = self.request.user
+
         forecast_date   = record.forecast_date.strftime("%b %d, %Y").upper()
         link_html   = '<a href="{}" class="btn_link">{}</a>'
         url         = reverse("forecasts:general_forecast_entry", args=[record.id])
+
+        if not user.has_perm("forecasts.edit_forecastgeneral"):
+            link_html   = '<span class="fw-medium cursor-block">{}</span>'
+            url         = None
+            return format_html(link_html, forecast_date)
+
         return format_html(link_html, url, forecast_date)
 
     def render_general_situation(self, value):
@@ -330,16 +347,6 @@ class ForecastGeneralTable(tables.Table):
         link_html   = '<a href="{}" class="{}" target="_blank"><i class="fa-regular fa-image"></i></a>'
         
         return format_html(link_html, url, pdf_class)
-    
-    '''def render_delete(self, record):
-        if record.is_published:
-            link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-trash"></i></span>'
-            url         = None
-        else:
-            link_html   = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
-            url         = reverse("forecasts:general_forecast_delete", args=[record.id])
-
-        return format_html(link_html, url)'''
 
     def render_delete(self, record):
     
