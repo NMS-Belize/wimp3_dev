@@ -735,13 +735,32 @@ class ForecastDaily(models.Model):
     inland_high = models.CharField(max_length=255, blank=True)
     inland_low = models.CharField(max_length=255, blank=True)
 
+    legacy_created_by = models.IntegerField(blank=True, null=True)
+    legacy_updated_by = models.CharField(max_length=255, blank=True)
+
     forecaster_id = models.IntegerField(blank=True, null=True)
-    publish_to_web = models.BooleanField(blank=True, null=True)
-    created_by = models.IntegerField(blank=True, null=True)
+    is_published = models.BooleanField(blank=True, null=True)
+    
     created_time = models.DateTimeField(blank=True, null=True)
-    updated_by = models.CharField(max_length=255, blank=True)
+    
     updated_time = models.DateTimeField(blank=True, null=True)
     auto_update = models.DateTimeField(blank=True, null=True)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="daily_forecasts_created",
+    )
+
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="daily_forecasts_updated",
+    )
 
     class Meta:
         verbose_name = "Daily Forecast"

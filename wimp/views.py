@@ -94,7 +94,7 @@ def dashboard(request):
             "url_view": reverse("nmswebsite:index"),
             #"url_add": reverse("radar:radar_images_list"),
             "image": static("/button_icons/webpage.png"),
-            "text": "Website Settings",
+            "text": "Website Management",
             "permission_view": "nmswebsite.view_websitepages",
             #"permission_add": "observations.add_weathercodes",
         }

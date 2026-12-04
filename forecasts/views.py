@@ -1024,7 +1024,7 @@ def forecast_daily_list(request, id=None):
     if id is not None:
         entry = get_object_or_404(ForecastDaily, id=id)
 
-    return render(request, 'discussion/table_list_main.html', {
+    return render(request, 'daily-forecast/table_list_main.html', {
         'id' : id,
         'entry': entry,  
         'page_name': page_name,
@@ -1036,6 +1036,26 @@ def forecast_daily_list(request, id=None):
         #'api_url':  reverse('general-weather-forecast-list'),
     })
 
+def daily_forecast_toggle_is_published(request, id):
+    record = get_object_or_404(ForecastDaily, id=id)
+
+    if not record.is_published:
+        # Unpublish ALL records first
+        #ForecastDaily.objects.filter(is_published=True).update(is_published=False)
+
+        # Publish selected
+        record.is_published = True
+        status = "published"
+
+    else:
+        # If already published → unpublish it
+        record.is_published = False
+        status = "unpublished"
+
+    record.save(update_fields=["is_published"])
+
+    messages.success(request, f"Record {status} successfully.")
+    return redirect("forecasts:daily_forecast_list")
 
 ############# FORECAST DISCUSSION #############
 def discussion_list(request, id=None):

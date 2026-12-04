@@ -1,0 +1,13 @@
+{% if perms.forecasts.change_forecastdaily or user.is_superuser %}
+<form method="post" action="{% url 'forecasts:daily_forecast_toggle_is_published' record.id %}" style="display:inline;">{% csrf_token %}
+    <button type="submit" class="btn_view" style="border:none;background:none;">
+        {% if record.is_published %}<i class="fa-solid fa-circle-check text-published fa-lg"></i>
+        {% else %}<i class="fa-solid fa-circle-xmark text-secondary text-opacity-25"></i>
+        {% endif %}
+    </button>
+</form>
+{% else %}
+    {% if record.is_published %}<i class="fa-solid fa-circle-check text-published fa-lg"></i>
+    {% else %}<i class="fa-solid fa-circle-xmark text-secondary text-opacity-25"></i>
+    {% endif %}
+{% endif %}

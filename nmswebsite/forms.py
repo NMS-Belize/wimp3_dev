@@ -15,12 +15,13 @@ today = timezone.now().date()
 class WebPagesForm(forms.ModelForm):
     class Meta:
         model = WebPages
-        fields = ['page_title','page_url','page_content','parent_page','page_order','is_published','target_blank','disable_link','website_menu','hide_title','icon_class']
+        fields = ['page_title','page_url','page_content','enable_page_content','parent_page','page_order','is_published','target_blank','disable_link','website_menu','hide_title','icon_class']
         labels = {   
             # <-- add human-friendly labels here
             'page_title': 'Title:',
             'page_url': 'URL:',
             'page_content': 'Content:',
+            'enable_page_content': 'Enable Content:',
             'parent_page': 'Parent Page:',
             'page_order': 'Page Order:',
             'is_published': 'Is Published:',
@@ -36,6 +37,7 @@ class WebPagesForm(forms.ModelForm):
             "is_published": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             'target_blank': forms.CheckboxInput(attrs={"class": "form-check-input"}),
             'disable_link': forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            'enable_page_content': forms.CheckboxInput(attrs={"class": "form-check-input"}),
             'website_menu': forms.Select(attrs={"class": "form-select select2"}),
             'hide_title': forms.CheckboxInput(attrs={"class": "form-check-input"}),
             'icon_class': forms.TextInput(attrs={"class": "form-control"}),

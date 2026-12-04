@@ -12,6 +12,8 @@ class WebPages(models.Model):
 
     page_url            = models.CharField(max_length=300, blank=True, null=True)
     page_content        = models.TextField(null=True,blank=True)
+    enable_page_content = models.BooleanField(default=False, help_text="Enable custom content for this page")
+
     is_published        = models.BooleanField(default=False)
 
     parent_page         = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name="child_pages")

@@ -48,20 +48,24 @@
                         {{ form.target_blank }}
                         <label class="form-check-label">Open in new Tab?</label>
                     </div>
-                    <div class="form-check form-switch">
+                    <div class="form-check form-switch me-4">
                         {{ form.disable_link }}
                         <label class="form-check-label">Disable Link?</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        {{ form.enable_page_content }}
+                        <label class="form-check-label" for="{{ form.enable_page_content.id_for_label }}">Enable Page Content?</label>
                     </div>
                 </div>
             </div>
             <div class="row mb-3">
-                <div class="col-12">
-                    {{ form.page_content }}
+                <div id="page-content-wrapper" class="col-12{% if not form.enable_page_content.value %} d-none{% endif %}">
                     {{ form.page_content.errors }}
+                    {{ form.page_content }}
                 </div>
                 <div class="col-12 mt-3">
-                    <button id="btn_submit" name="submit_action" type="submit" value="continue" class="btn btn-success me-2" >Save & Continue</button>
-                    <button id="btn_submit_close" name="submit_action" type="submit" value="close" class="btn btn-primary me-2">Save & Close</button>
+                    <button id="btn_submit" name="submit_action" type="submit" value="continue" class="btn btn-success me-2">Save &amp; Continue</button>
+                    <button id="btn_submit_close" name="submit_action" type="submit" value="close" class="btn btn-primary me-2">Save &amp; Close</button>
                     <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
                 </div>
             </div>
@@ -72,11 +76,21 @@
 {% block extra_js %}
 <script>
 $(function () {
-$('#id_parent_page').select2({
-        placeholder: 'Select Webpage Placement',
-        width: '100%',
-        closeOnSelect: true,
+    const $toggle = $('#{{ form.enable_page_content.id_for_label|escapejs }}');
+    const $editor = $('#page-content-wrapper');
+
+    function updateEditorVisibility() {
+        $editor.toggleClass('d-none', !$toggle.prop('checked'));
+    }
+
+    $toggle.on('change', updateEditorVisibility);
+    updateEditorVisibility();
+
+    $('#id_parent_page').select2({
+            placeholder: 'Select Webpage Placement',
+            width: '100%',
+            closeOnSelect: true,
+        });
     });
-});
 </script>
 {% endblock %}

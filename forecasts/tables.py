@@ -1810,18 +1810,34 @@ class MunicipalityForecastDetailsTable(tables.Table):
 class ForecastDailyTable(tables.Table):
     edit            = tables.Column(empty_values=(),verbose_name="Edit",orderable=False,attrs={"th": {"style": "width:60px;","class": "text-center",},"td": {"class": "col_edit text-center",},},)
 
-    forecast_date       = tables.Column(verbose_name="Forecast Date", attrs={"th": {"class": "", "style": "width:120px;","class": "col_link"},"td": {"class": "text-start", },},)
+    forecast_date       = tables.Column(verbose_name="Forecast Date", attrs={"th": {"class": "", "style": "","class": "col_link"},"td": {"class": "text-start", },},)
 
     created_by          = tables.Column(verbose_name="Created By",attrs={"th": {"style": "width:120px;",},"td": {},},    )
-    created_datetime    = tables.DateTimeColumn(verbose_name="Created Date",format="M d, Y h:i A",attrs={"th": {"style": "width:160px;",},"td": {"class": "fst-italic"},},)
+    created_datetime = tables.DateTimeColumn(
+        accessor="created_time",
+        verbose_name="Created Date",
+        format="M d, Y h:i A",
+        attrs={
+            "th": {"style": "width:160px;"},
+            "td": {"class": "fst-italic"},
+        },
+    )
 
     updated_by          = tables.Column(verbose_name="Updated By",attrs={"th": {"style": "width:120px;",},"td": {},},)
-    updated_datetime    = tables.DateTimeColumn(verbose_name="Updated Date", format="M d, Y h:i A", attrs={ "th": { "style": "width:160px;", }, "td": {"class": "fst-italic",} })
+    updated_datetime = tables.DateTimeColumn(
+        accessor="updated_time",
+        verbose_name="Updated Date",
+        format="M d, Y h:i A",
+        attrs={
+            "th": {"style": "width:160px;"},
+            "td": {"class": "fst-italic"},
+        },
+    )
 
     image_file      = tables.Column(empty_values=(),verbose_name="IMG",orderable=False, attrs={"th": {"style": "width:40px; text-align:center;","class": ""},"td": {"style": "text-align:center;","class": "col_pdf"}})
     pdf_file        = tables.Column(empty_values=(),verbose_name="PDF",orderable=False, attrs={"th": {"style": "width:40px; text-align:center;","class": ""},"td": {"style": "text-align:center;","class": "col_pdf"}})
 
-    is_published    = tables.TemplateColumn(template_name="general-weather-forecast/publish_toggle.html",verbose_name="Status", orderable=False, attrs={ "th": { "style": "width:60px;", "class": "text-center",},"td": { "class": "text-center", },},)
+    is_published    = tables.TemplateColumn(template_name="daily-forecast/publish_toggle.html",verbose_name="Status", orderable=False, attrs={ "th": { "style": "width:60px;", "class": "text-center",},"td": { "class": "text-center", },},)
     id              = tables.Column(verbose_name="ID", attrs={"th": {"style": "width:80px;","class": "text-end",},"td": {"class": "text-end",},},)
     delete          = tables.Column(empty_values=(),verbose_name="Delete",orderable=False,attrs={"th": {"style": "width:65px;","class": "text-center col_edit",},"td": {"class": "text-center col_delete",},},)
 
@@ -1832,7 +1848,7 @@ class ForecastDailyTable(tables.Table):
         template_name = "django_tables2/bootstrap5.html"  # or bootstrap5
         # Add table HTML id and CSS classes here
         attrs = {
-            "id": "table_general_forecast",           # unique table ID
+            "id": "table_daily_forecast",           # unique table ID
             "class": "table table-striped table-condensed table-hover tbl_wimp3" # Bootstrap-friendly styling
         }
         order_by = "-id"
@@ -1867,7 +1883,7 @@ class ForecastDailyTable(tables.Table):
 
     
 
-    '''def render_created_by(self, record):
+    def render_created_by(self, record):
         if not record:
             return ""
         
@@ -1877,21 +1893,20 @@ class ForecastDailyTable(tables.Table):
         if last_name:
             return f"{last_name}"
 
-        return record.created_by'''
+        return record.created_by
 
-    '''def render_updated_by(self, record):
+    def render_updated_by(self, record):
+
         if not record:
             return ""
         
-        #first_name  = f"{record.updated_by.first_name[:1]}"
         last_name   = f"{record.updated_by.last_name}"
 
         if last_name:
             return f"{last_name}"
 
-        return record.updated_by'''
+        return record.updated_by
 
-    
     
     def render_pdf_file(self, record):
 
