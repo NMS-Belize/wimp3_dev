@@ -121,7 +121,7 @@ def cap_alerts_list(request, id=None):
         'back_url': reverse('alerts:index'),
         'api_url': reverse('cap-list'),
     }
-    return render(request, 'cap_list_template.html', context)
+    return render(request, 'cap/cap_list_template.html', context)
 
 @require_POST
 def cap_alerts_import(request, id=None):
@@ -506,8 +506,17 @@ def general_alerts_entry(request, id=None):
             saved_entry.updated_by = request.user
             saved_entry.save()
 
-            messages.success(request,"Entry saved successfully.")
-            return redirect('alerts:general_alerts_list')
+            #messages.success(request,"Entry saved successfully.")
+            #return redirect('alerts:general_alerts_list')
+
+            action = request.POST.get("submit_action")
+            
+            if action == "continue":
+                messages.success(request,"Alert saved successfully.")
+                return redirect('alerts:general_alerts_entry', saved_entry.id)
+            elif action == "close":
+                messages.success(request,"Alert saved successfully.")
+                return redirect("alerts:general_alerts_list")
         else:
             messages.error(request, f"Entry could not be saved: {form.errors.as_text()}")
     else:

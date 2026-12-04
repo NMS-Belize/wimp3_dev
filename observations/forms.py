@@ -68,19 +68,61 @@ class WeatherIconsForm(forms.ModelForm):
 
 class WeatherCodeForm(forms.ModelForm):
 
-    day_icon_choice = forms.ModelChoiceField(queryset=WeatherIcons.objects.all(),label="Day Icon",required=False, empty_label="No icon",widget=forms.RadioSelect)
-    night_icon_choice = forms.ModelChoiceField(queryset=WeatherIcons.objects.all(),label="Night Icon",required=False, empty_label="No icon",widget=forms.RadioSelect)
+    #day_icon_choice = forms.ModelChoiceField(queryset=WeatherIcons.objects.all(),label="Day Icon",required=False, empty_label="No icon",widget=forms.RadioSelect)
+    #night_icon_choice = forms.ModelChoiceField(queryset=WeatherIcons.objects.all(),label="Night Icon",required=False, empty_label="No icon",widget=forms.RadioSelect)
+
+    image_day = forms.ChoiceField(label="Image Day:",required=False,widget=forms.Select(attrs={'class': 'form-select select2-weather'}))
+    image_night = forms.ChoiceField(label="Image Night:",required=False,widget=forms.Select(attrs={'class': 'form-select select2-weather'}))
 
     class Meta:
         model = WeatherCodes
-        fields = ['code', 'description']
+        fields = ['code', 'description','image_day','image_night']
         widgets = {            
             'code': forms.TextInput(attrs={'class': 'form-control'}),
             'description': forms.TextInput(attrs={'class': 'form-control'}),
         }
-        #icon_path = f'weather_icons/{icon.icon_file.name}'
 
     def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        # Weather icons directoryicon_dir = os.path.join(
+        icon_dir = os.path.join(settings.BASE_DIR,'static','weather_icons')
+
+        choices = [('', 'Select Weather Icon')]
+
+        '''if os.path.isdir(icon_dir):
+
+            files = sorted(os.listdir(icon_dir))
+
+            for filename in files:
+                if filename.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg')):
+                    filepath = f'weather_icons/{filename}'
+                    choices.append((filepath,filename))
+
+        self.fields['image_day'].choices = choices
+        self.fields['image_night'].choices = choices
+
+        # Existing record
+        if self.instance and self.instance.pk:
+            if self.instance.image_day:
+                self.initial['image_day'] = self.instance.image_day
+
+            if self.instance.image_night:
+                self.initial['image_night'] = self.instance.image_night'''
+
+    '''def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.image_day = (self.cleaned_data.get('image_day') or '')
+        instance.image_night = (self.cleaned_data.get('image_night') or '')
+
+        if commit:
+            instance.save()
+            #self.save_m2m()
+
+        return instance'''
+
+    '''def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         icons = WeatherIcons.objects.all().order_by("name")
@@ -116,6 +158,6 @@ class WeatherCodeForm(forms.ModelForm):
             instance.save()
             self.save_m2m()
 
-        return instance
+        return instance'''
 
         

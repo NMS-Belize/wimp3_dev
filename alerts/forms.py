@@ -147,11 +147,12 @@ class GeneralAlertsForm(forms.ModelForm):
 
     class Meta:
         model = GeneralAlerts
-        fields = ["alert_title","alert_category","description","alert_icon","alert_color","is_published",]
+        fields = ["alert_title","alert_category","description","alert_icon","alert_color","webpage_placement","is_published",]
         widgets = {
             "alert_title": forms.TextInput(attrs={"class": "form-control"}),
             "alert_category": forms.Select(attrs={"class": "form-select"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 5}),
+            "webpage_placement": forms.Select(attrs={"class": "form-select"}),
             "is_published": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
         labels = {
@@ -159,6 +160,7 @@ class GeneralAlertsForm(forms.ModelForm):
             "description": "Description",
             "alert_icon": "Icon",
             "alert_color": "Colour",
+            "webpage_placement": "Web Page",
             "is_published": "Publish immediately",
         }
 

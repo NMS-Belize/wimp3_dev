@@ -1,6 +1,95 @@
 {% extends "base.html" %}
 {% load static %}
 {% block content %}
+
+<section class="mb-4">
+
+    <h3 class="text-uppercase fs-4 fw-bold border-bottom border-2 border-secondary-subtle mb-3 pb-2">Our Weather Observation Modules</h3>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-5 g-3">
+        {% for button in buttons_view %}
+            {% if button.has_permission_view %}
+                <div class="col">
+                    <div class="bg-wimp-light rounded shadow-sm p-3 h-100 d-flex flex-column">
+                        <!-- Icon and Title -->
+                        <div class="d-flex align-items-center gap-3 flex-grow-1 mb-3">
+                            <div class="flex-shrink-0">
+                                <a href="{{ button.url_view }}"><img src="{{ button.image }}" alt="{{ button.text }}" class="forecast-card-icon"></a>
+                            </div>
+                            <div class="flex-grow-1 card-content">
+                                <a href="{{ button.url_view }}" class="fw-bold text-uppercase text-decoration-none text-dark d-block h5 text-break">{{ button.text }}</a>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex flex-wrap gap-2 pt-2 border-top border-secondary-subtle text-uppercase">
+                            <a href="{{ button.url_view }}" class="btn btn-link p-1 text-decoration-none text-wimp-teal text-nowrap fw-semibold"><i class="fa-solid fa-list me-1"></i>View List</a>
+
+                            {% if button.has_permission_add and button.url_add %}
+                                <a href="{{ button.url_add }}" class="btn btn-link p-1 text-decoration-none text-wimp-navy text-nowrap fw-semibold"><i class="fa-solid fa-file me-1"></i>New Entry</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</section>
+
+<!-- FORECAST PARAMETERS -->
+<section class="mb-5">
+
+    <h3 class="text-uppercase fs-4 fw-bold border-bottom  border-2 border-secondary-subtle mb-3 pb-2">Module Parameters</h3>
+
+    <!-- Information Alert -->
+    <div class="alert alert-info d-flex align-items-start gap-2 p-3 mb-3" role="alert">
+        <i class="fa-solid fa-circle-info mt-1"></i>
+        <div>
+            <strong>Parameters Information:</strong> Items listed in this section populate the dropdown menus and selection fields within the entry modules. Adding, editing, or removing parameters may affect the available forecast options.
+        </div>
+    </div>
+
+    <!-- Parameters Grid -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3">
+
+        {% for button_p in buttons_p_view %}
+            {% if button_p.has_permission_view %}
+                <div class="col">
+                    <div class="bg-wimp-light rounded shadow-sm p-3 h-100 d-flex flex-column">
+
+                        <!-- Icon and Title -->
+                        <div class="d-flex align-items-center gap-3 flex-grow-1 mb-3">
+                            <div class="bg-white rounded p-2 flex-shrink-0">
+                                <a href="{{ button_p.url_view }}" class="text-decoration-none">
+                                    <img src="{{ button_p.image }}" alt="" class="parameter-card-icon">
+                                </a>
+                            </div>
+                            <div class="flex-grow-1 card-content">
+                                <a href="{{ button_p.url_view }}" class="text-decoration-none text-teal-1">
+                                    {% if button_p.text_cat %}
+                                        <small class="text-muted text-uppercase d-block mb-1">{{ button_p.text_cat }}</small>
+                                    {% endif %}
+
+                                    <span class="fw-bold text-break">{{ button_p.text }}</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex flex-wrap gap-2 pt-2 border-top border-secondary-subtle text-uppercase">
+                            <a href="{{ button_p.url_view }}" class="btn btn-sm btn-outline-primary fw-medium rounded-pill flex-fill text-nowrap"><i class="fa-solid fa-list me-1"></i>View List</a>
+                            {% if button_p.has_permission_add and button_p.url_add %}
+                                <a href="{{ button_p.url_add }}" class="btn btn-sm bg-wimp-navy text-white fw-medium rounded-pill flex-fill text-nowrap"><i class="fa-solid fa-file me-1"></i>New Entry</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</section>
+
+
 <div class="row">
     <div class="col-12">
         <h3 class="text-uppercase fs-4 fw-bold border-bottom border-2 border-secondary-subtle mb-3 pb-2 d-block">Our Weather Alerts</h3>

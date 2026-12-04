@@ -756,3 +756,47 @@ a.btn_task, a.btn_task_main{ text-align: center; text-decoration: none; padding:
         grid-template-columns: repeat(3, 1fr);
     }
 }
+
+
+/* Dashboard Forecast Icons */
+.forecast-card-icon {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+/* Dashboard Parameter Icons */
+.parameter-card-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+/* Prevent flex content from overflowing */
+.card-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Mobile Devices */
+@media (max-width: 575.98px) {
+
+    .forecast-card-icon {
+        width: 50px;
+        height: 50px;
+    }
+
+    .parameter-card-icon {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+/* Extra Large Screens */
+@media (min-width: 1400px) {
+
+    .forecast-card-icon {
+        width: 65px;
+        height: 65px;
+    }
+}

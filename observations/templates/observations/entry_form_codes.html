@@ -23,7 +23,8 @@
             <div class="row mb-3">
                 <div class="col-1"><label class="form-label">Day Icon:</label></div>
                 <div class="col-11">
-                    <div class="weather-icon-grid mb-3">
+                    {{ form.image_day }}
+                    <!--<div class="weather-icon-grid mb-3">
                         {% for radio in form.day_icon_choice %}
                             <div class="weather-icon-option">
                                 {{ radio.tag }}
@@ -31,7 +32,7 @@
                             </div>
                         {% endfor %}
                         </div>
-                    </div>
+                    </div>-->
                 </div>
                 <!--<div class="col-3">
                     <button type="button" id="choose_day" name="choose_day" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#modal_icon_day">Choose Icon...</button>
@@ -58,14 +59,15 @@
             <div class="row mb-3">
                 <div class="col-1"><label class="form-label">Night Icon:</label></div>
                 <div class="col-11">
-                    <div class="weather-icon-grid mb-3">
+                    {{ form.image_night }}
+                    <!--<div class="weather-icon-grid mb-3">
                     {% for radio in form.night_icon_choice %}
                         <div class="weather-icon-option">
                             {{ radio.tag }}
                             <label for="{{ radio.id_for_label }}" class="weather-icon-card">{{ radio.choice_label|safe }}</label>
                         </div>
                     {% endfor %}
-                    </div>
+                    </div>-->
                 </div>
                 <!--<div class="col-3">
                     <button type="button" id="choose_night" name="choose_night" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#modal_icon_night">Choose Icon...</button>

@@ -142,12 +142,12 @@ class CAPAlertsTable(tables.Table):
 
     #severity     = tables.Column(verbose_name="Severity", empty_values=(), orderable=False, attrs={"th": {"style": "width:160px","class": ""}, "td": {"style": "","class": ""}})
     
-    pubdate     = tables.Column(verbose_name="Published Date", attrs={"th": {"style": "width:160px","class": ""}, "td": {"style": "","class": "fst-italic"}})
+    pubdate     = tables.Column(verbose_name="Published Date", attrs={"th": {"style": "min-width:160px","class": ""}, "td": {"style": "","class": "fst-italic"}})
 
     is_published = tables.TemplateColumn(verbose_name="Status", empty_values=(), template_name="cap/publish_toggle.html",
                         attrs={ "th": {"style": "width:40px;","class": "text-center"}, "td": {"style": "","class": "text-center"}, }, orderable=False)
 
-    expires     = tables.Column(verbose_name="Expires", empty_values=(), attrs={ "th": {"style": "width:200px","class": ""}, "td": {"style": "","class": ""} }, orderable=False)
+    expires     = tables.Column(verbose_name="Expires", empty_values=(), attrs={ "th": {"style": "min-width:200px","class": ""}, "td": {"style": "","class": ""} }, orderable=False)
     
     link        = tables.Column(verbose_name="URL",     attrs={"th": {"style": "width:40px;","class": "text-center"}, "td": {"style": "","class": "text-center"}}, orderable=False)
     id          = tables.Column(verbose_name="ID",      attrs={"th": {"style": "width:80px;","class": "text-end",},"td": {"class": "text-end",}})
@@ -290,8 +290,12 @@ class GeneralAlertsCategoryTable(tables.Table):
         return format_html('<a href="{}" class="btn btn-sm btn-primary">Edit</a>', url)'''
 
 class GeneralAlertsTable(tables.Table):
+    alert_title     = tables.Column(verbose_name="Title", default="No Title",attrs={"th": {"style": "min-width:175px;","class": ""}, "td": {"style": "","class": ""}})
     alert_category  = tables.Column(verbose_name="Category", default="Uncategorised",attrs={"th": {"style": "width:150px;","class": ""}, "td": {"style": "","class": ""}})
-    description     = tables.Column(verbose_name="Description",attrs={"th": {"style": "","class": "text-center"}, "td": {"style": "","class": ""}})
+    webpage_placement = tables.Column(verbose_name="Web Page",attrs={"th": {"style": "width:150px;","class": ""}, "td": {"style": "","class": ""}})
+    alert_color     = tables.Column(verbose_name="Colour",attrs={"th": {"style": "width:100px;","class": ""}, "td": {"style": "","class": ""}})
+
+    description     = tables.Column(verbose_name="Description/Content",attrs={"th": {"style": "","class": ""}, "td": {"style": "","class": ""}})
 
     is_published        = tables.TemplateColumn(template_name="general-alerts/publish_toggle.html", verbose_name="Status", orderable=False, 
                                 attrs={"th": {"style": "width:75px;", "class": "text-center "},"td": {"style": "","class": "text-center"}})
@@ -303,17 +307,26 @@ class GeneralAlertsTable(tables.Table):
     class Meta:
         model = GeneralAlerts
         template_name = "django_tables2/bootstrap5.html"
-        fields = ("edit","description","alert_category","is_published")
+        fields = ("edit","alert_title","description","alert_category","webpage_placement","alert_color","is_published")
         attrs = {"class": "table table-striped table-hover tbl_wimp3"}
 
     def render_edit(self, record):
         url = reverse("alerts:general_alerts_entry", args=[record.id])
         return format_html('<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>', url)
+
+    def render_alert_title(self, record):
+        url = reverse("alerts:general_alerts_entry", args=[record.id])
+        text = record.alert_title if len(record.alert_title) <= 50 else f"{record.alert_title[:77]}..."
+        return format_html('<a href="{}" class="btn_edit">{}</a>', url, text)
     
     def render_description(self, record):
-        url = reverse("alerts:general_alerts_entry", args=[record.id])
+        #url = reverse("alerts:general_alerts_entry", args=[record.id])
         text = record.description if len(record.description) <= 80 else f"{record.description[:77]}..."
-        return format_html('<a href="{}" class="btn_edit">{}</a>', url, text)
+        return format_html('{}', text)
+
+    def render_alert_color(self, value, record):
+        color = value if value else "#000"  # fallback black
+        return format_html('<span class="text-{}"><i class="fa-solid fa-square"></i></span>', value)
 
     def render_delete(self, record):
         url = reverse("alerts:general_alerts_delete", args=[record.id])

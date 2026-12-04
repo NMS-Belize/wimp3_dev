@@ -1,6 +1,8 @@
 from django.db import models
 from django.conf import settings
 
+from nmswebsite.models import WebPages
+
 class TropicalWeatherAlertsCategory(models.Model):
     category_name = models.CharField(max_length=200)
 
@@ -125,7 +127,8 @@ class GeneralAlerts(AuditModel):
     description = models.TextField()
     alert_icon = models.CharField(max_length=100,blank=True,null=True)
     alert_color = models.CharField(max_length=50,blank=True,null=True)
-    webpage_placement = models.CharField(max_length=50,blank=True,null=True)
+    webpage_placement    = models.ForeignKey(WebPages, on_delete=models.SET_NULL, related_name='day_icons', blank=True, null=True)
+    #webpage_placement = models.CharField(max_length=50,blank=True,null=True)
     is_published = models.BooleanField(default=False)
 
     class Meta:

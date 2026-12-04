@@ -70,7 +70,7 @@ class WeatherCodesTable(tables.Table):
         }
 
     def render_edit(self, record):
-        url = reverse("inventory:inventory_category_entry", args=[record.id])
+        url = reverse("observations:weather_code_entry", args=[record.id])
         return format_html('<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>', url)
     
     '''def render_icon_file(self, value):

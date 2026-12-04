@@ -1,29 +1,45 @@
 {% extends "base_form.html" %}
 {% load static %}
 {% block content %}
-<form method="post" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data" class="mb-5">
     {% csrf_token %}
     <div class="row mb-3">
-        <div class="col-6 d-flex">
-            <label class="form-label" style="width: 200px">Alert Title:</label>
+        <div class="col-1">
+            <label class="form-label">Alert Title:</label>
+        </div>
+        <div class="col-4">
             {{ form.alert_title }}
         </div>
     </div>
     <div class="row mb-3">
-        <div class="col-6 d-flex">
-            <label class="form-label" style="width: 200px">Alert Category:</label>
+        <div class="col-1">
+            <label class="form-label">Alert Category:</label>
+        </div>
+        <div class="col-4">
             {{ form.alert_category }}
         </div>
     </div>
     <div class="row mb-3">
-        <div class="col-6 d-flex">
-            <label class="form-label" style="width: 200px">Description/Content:</label>
+        <div class="col-1">
+            <label class="form-label">Description/Content:</label>
+        </div>
+        <div class="col-4">
             {{ form.description }}
         </div>
     </div>
+    <div class="row mb-3">
+        <div class="col-1">
+            <label class="form-label">Web Page:</label>
+        </div>
+        <div class="col-4">
+            {{ form.webpage_placement }}
+        </div>
+    </div>
     <div class="row mb-3"> 
-        <div class="col d-flex">
-            <label class="form-label" style="width: 200px">Alert Icon:</label>
+        <div class="col-1">
+            <label class="form-label">Alert Icon:</label>
+        </div>
+        <div class="col-9">
             <div class="flex-grow-1">
                 <div class="d-flex flex-wrap gap-2">
                     {% for radio in form.alert_icon %}
@@ -46,8 +62,10 @@
         </div>
     </div>
     <div class="row mb-3">
-        <div class="col d-flex">
-            <label class="form-label w-25">Alert Color:</label>
+        <div class="col-1">
+            <label class="form-label">Alert Color:</label>
+        </div>
+        <div class="col-9">
             <div class="flex-grow-1">
                 <div class="d-flex flex-wrap gap-2">
                     {% for radio in form.alert_color %}
@@ -64,25 +82,37 @@
         </div>
     </div>
     <div class="row mb-3">
-        <div class="col-6 d-flex">
-            <label class="form-label w-25">&nbsp;</label>
+        <div class="col-1">
+            <label class="form-label">&nbsp;</label>
+        </div>
+        <div class="col-4">
             <div class="form-check form-switch">
                 {{ form.is_published }}
                 <label class="form-check-label" for="has_user_account">Is Published?</label>
             </div>
         </div>
     </div>
-    <div class="col-6 mb-5">
-        <label class="form-label w-25">&nbsp;</label>
-        <button id="btn_submit" name="submit_action" type="submit" value="continue" class="btn btn-success me-2" >Save & Continue</button>
-        <button id="btn_submit_close" name="submit_action" type="submit" value="close" class="btn btn-primary me-2">Save & Close</button>
-        <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
+    <div class="row mb-3">
+        <div class="col-1">
+            <label class="form-label">&nbsp;</label>
+        </div>
+        <div class="col-4">
+            <button id="btn_submit" name="submit_action" type="submit" value="continue" class="btn btn-success me-2" >Save & Continue</button>
+            <button id="btn_submit_close" name="submit_action" type="submit" value="close" class="btn btn-primary me-2">Save & Close</button>
+            <a id="btn_close" class="btn btn-danger" href="{{ back_url }}">Cancel</a>
+        </div>
     </div>
 </form>
 {% endblock %}
 {% block extra_js %}
 <script>
 $(function () {
+
+    $('#id_webpage_placement').select2({
+        placeholder: 'Select Webpage Placement',
+        width: '100%',
+        closeOnSelect: true,
+    });
 
     function formatAlertColor(option) {
         if (!option.id) {

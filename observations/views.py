@@ -55,7 +55,7 @@ def index(request):
 ############# WEATHER ICONS
 def weather_code_list(request, id=None):
     page_name = "Weather Codes"
-    qs = WeatherCodes.objects.all().order_by('id')
+    qs = WeatherCodes.objects.all().order_by('code')
     table = WeatherCodesTable(qs)
     RequestConfig(request).configure(table)
     table.empty_text = "No records available"
