@@ -62,7 +62,7 @@
         {% if perms.nmswebsite.view_webpages or user.is_superuser %}
         <a href="{% url 'nmswebsite:index' %}" class="sidebar-link">
             <i class="fa-solid fa-globe me-3"></i>
-            <span class="hide-on-collapse">Website Pages</span>
+            <span class="hide-on-collapse">Website Management</span>
         </a>
         {% endif %}
         {% if user.is_superuser %}

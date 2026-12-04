@@ -58,7 +58,7 @@ def index(request):
         buttonp["has_permission_add"] = request.user.has_perm(buttonp["permission_add"])'''
 
     context = {
-        'page_name': "Website Settings Dashboard",
+        'page_name': "Website Management Dashboard",
         'buttons_view': buttons_main,
         'buttons_add':  buttons_main,
         #'buttons_p_view': buttons_parameters,

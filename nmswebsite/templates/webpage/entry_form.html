@@ -69,3 +69,14 @@
     </div>
 </div>
 {% endblock %}
+{% block extra_js %}
+<script>
+$(function () {
+$('#id_parent_page').select2({
+        placeholder: 'Select Webpage Placement',
+        width: '100%',
+        closeOnSelect: true,
+    });
+});
+</script>
+{% endblock %}

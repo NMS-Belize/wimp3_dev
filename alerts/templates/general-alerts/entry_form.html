@@ -45,7 +45,7 @@
                     {% for radio in form.alert_icon %}
                         <div>
                             {{ radio.tag }}
-                            <label class="btn btn-outline-dark" for="{{ radio.id_for_label }}">
+                            <label class="btn btn-outline-secondary" for="{{ radio.id_for_label }}">
                                 {% if radio.data.value %}
                                     <i class="fa-solid {{ radio.data.value }} me-2" aria-hidden="true"></i>
                                 {% endif %}
