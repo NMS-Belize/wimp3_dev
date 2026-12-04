@@ -1,4 +1,4 @@
-{% if perms.forecasts.edit_forecastgeneral or user.is_superuser %}
+{% if perms.forecasts.change_forecastgeneral or user.is_superuser %}
 <form method="post" action="{% url 'forecasts:general_forecast_toggle_is_published' record.id %}" style="display:inline;">{% csrf_token %}
     <button type="submit" class="btn_view" style="border:none;background:none;">
         {% if record.is_published %}<i class="fa-solid fa-circle-check text-published fa-lg"></i>

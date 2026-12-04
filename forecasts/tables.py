@@ -19,7 +19,7 @@ from observations.models import WeatherIcons
 
 from forecasts.models import (
     DistrictForecast, DistrictForecastDetails, DistrictForecastInstructions, DistrictForecastInstructionsCategory, 
-    ForecastGeneral, ForescastGeneralCategory, 
+    ForecastGeneral, ForescastGeneralCategory, ForecastDaily, 
     ForecastMarine, ForecastMarineCategory, ForecastMarineDetailsCategory, ForecastMarineDetails, WindCondition, WindDirection, SeaState, WindSpeed, 
     Tides, TideLevelCategory, TideDayCategory, SunRiseSet, SunDayCategory, SunMovementCategory, MoonRiseSet, MoonDayCategory, MoonMovementCategory, 
     ForecastDiscussion, 
@@ -238,7 +238,9 @@ class ForecastGeneralTable(tables.Table):
         link_html   = '<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>'
         url         = reverse("forecasts:general_forecast_entry", args=[record.id])
 
-        if not user.has_perm("forecasts.edit_forecastgeneral"):
+        print(user.has_perm("forecasts.change_forecastgeneral"))
+
+        if not user.has_perm("forecasts.change_forecastgeneral"):
             link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
             url         = None
 
@@ -252,7 +254,8 @@ class ForecastGeneralTable(tables.Table):
         link_html   = '<a href="{}" class="btn_link">{}</a>'
         url         = reverse("forecasts:general_forecast_entry", args=[record.id])
 
-        if not user.has_perm("forecasts.edit_forecastgeneral"):
+        print(user.has_perm("forecasts.change_forecastgeneral"))
+        if not user.has_perm("forecasts.change_forecastgeneral"):
             link_html   = '<span class="fw-medium cursor-block">{}</span>'
             url         = None
             return format_html(link_html, forecast_date)
@@ -1804,3 +1807,125 @@ class MunicipalityForecastDetailsTable(tables.Table):
     def render_icon_night(self, record):
         return self.render_field(record, "icon_night")
     
+class ForecastDailyTable(tables.Table):
+    edit            = tables.Column(empty_values=(),verbose_name="Edit",orderable=False,attrs={"th": {"style": "width:60px;","class": "text-center",},"td": {"class": "col_edit text-center",},},)
+
+    forecast_date       = tables.Column(verbose_name="Forecast Date", attrs={"th": {"class": "", "style": "width:120px;","class": "col_link"},"td": {"class": "text-start", },},)
+
+    created_by          = tables.Column(verbose_name="Created By",attrs={"th": {"style": "width:120px;",},"td": {},},    )
+    created_datetime    = tables.DateTimeColumn(verbose_name="Created Date",format="M d, Y h:i A",attrs={"th": {"style": "width:160px;",},"td": {"class": "fst-italic"},},)
+
+    updated_by          = tables.Column(verbose_name="Updated By",attrs={"th": {"style": "width:120px;",},"td": {},},)
+    updated_datetime    = tables.DateTimeColumn(verbose_name="Updated Date", format="M d, Y h:i A", attrs={ "th": { "style": "width:160px;", }, "td": {"class": "fst-italic",} })
+
+    image_file      = tables.Column(empty_values=(),verbose_name="IMG",orderable=False, attrs={"th": {"style": "width:40px; text-align:center;","class": ""},"td": {"style": "text-align:center;","class": "col_pdf"}})
+    pdf_file        = tables.Column(empty_values=(),verbose_name="PDF",orderable=False, attrs={"th": {"style": "width:40px; text-align:center;","class": ""},"td": {"style": "text-align:center;","class": "col_pdf"}})
+
+    is_published    = tables.TemplateColumn(template_name="general-weather-forecast/publish_toggle.html",verbose_name="Status", orderable=False, attrs={ "th": { "style": "width:60px;", "class": "text-center",},"td": { "class": "text-center", },},)
+    id              = tables.Column(verbose_name="ID", attrs={"th": {"style": "width:80px;","class": "text-end",},"td": {"class": "text-end",},},)
+    delete          = tables.Column(empty_values=(),verbose_name="Delete",orderable=False,attrs={"th": {"style": "width:65px;","class": "text-center col_edit",},"td": {"class": "text-center col_delete",},},)
+
+    class Meta:
+        model = ForecastDaily
+        fields = ("edit","forecast_date","created_by","created_datetime","updated_by","updated_datetime","pdf_file","is_published","id","delete")
+        sequence = fields
+        template_name = "django_tables2/bootstrap5.html"  # or bootstrap5
+        # Add table HTML id and CSS classes here
+        attrs = {
+            "id": "table_general_forecast",           # unique table ID
+            "class": "table table-striped table-condensed table-hover tbl_wimp3" # Bootstrap-friendly styling
+        }
+        order_by = "-id"
+
+    def render_edit(self, record):
+
+        user = self.request.user
+
+        link_html   = '<a href="{}" class="btn_edit"><i class="fa-solid fa-pen-to-square"></i></a>'
+        url         = reverse("forecasts:general_forecast_entry", args=[record.id])
+
+        if not user.has_perm("forecasts.edit_forecastgeneral"):
+            link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url         = None
+
+        return format_html(link_html, url, record.forecast_date.strftime("%B %d, %Y"))
+
+    def render_forecast_date(self, record):
+
+        user = self.request.user
+
+        forecast_date   = record.forecast_date.strftime("%b %d, %Y").upper()
+        link_html   = '<a href="{}" class="btn_link">{}</a>'
+        url         = reverse("forecasts:general_forecast_entry", args=[record.id])
+
+        if not user.has_perm("forecasts.edit_forecastgeneral"):
+            link_html   = '<span class="fw-medium cursor-block">{}</span>'
+            url         = None
+            return format_html(link_html, forecast_date)
+
+        return format_html(link_html, url, forecast_date)
+
+    
+
+    '''def render_created_by(self, record):
+        if not record:
+            return ""
+        
+        #first_name  = f"{record.created_by.first_name[:1]}"
+        last_name   = f"{record.created_by.last_name}"
+
+        if last_name:
+            return f"{last_name}"
+
+        return record.created_by'''
+
+    '''def render_updated_by(self, record):
+        if not record:
+            return ""
+        
+        #first_name  = f"{record.updated_by.first_name[:1]}"
+        last_name   = f"{record.updated_by.last_name}"
+
+        if last_name:
+            return f"{last_name}"
+
+        return record.updated_by'''
+
+    
+    
+    def render_pdf_file(self, record):
+
+        #forecast_time   = record.forecast_time.strftime("%I%M_%p")
+        filename        = (f"General_Forecast_{record.forecast_date}_NMS_BZ.pdf")
+
+        # Actual filesystem path
+        pdf_path = os.path.join(settings.MEDIA_ROOT,"forecast","general","doc",filename)
+
+        if os.path.exists(pdf_path):
+            url = (f"{settings.MEDIA_URL}forecast/general/doc/{filename}")
+            pdf_class = "btn_pdf"
+        else:
+            url = reverse("forecasts:general_forecast_generate_pdf", args=[record.id])
+            pdf_class = "text-secondary text-opacity-25"
+
+        link_html   = '<a href="{}" class="{}" target="_blank"><i class="fa-solid fa-file-pdf"></i></a>'
+        
+        return format_html(link_html, url, pdf_class)
+
+    
+    def render_delete(self, record):
+    
+        user = self.request.user
+
+        link_html = '<a href="{}" class="btn_delete"><i class="fa-solid fa-trash"></i></a>'
+        url = reverse("forecasts:general_forecast_delete", args=[record.id])
+
+        '''if not user.has_perm("forecasts.delete_forecastdiscussion"):
+            link_html = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+            url = 'javascript:void(0)'''
+
+        #if record.is_published or not user.has_perm("forecasts.delete_forecastgeneral"):
+        #    link_html   = '<span class="text-secondary text-opacity-25 cursor-block"><i class="fa-solid fa-ban"></i></span>'
+        #    url         = None
+
+        return format_html(link_html, url)

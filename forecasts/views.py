@@ -39,6 +39,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 
+from .forecast_image_old import general_forecast_image
+
 from forecasts.forms import (DistrictForecastDetailsForm, DistrictForecastForm, DistrictForecastInstructionsCategoryForm, DistrictForecastInstructionsForm, DistrictForecastPublishForm, 
                              MunicipalityForecastForm, MunicipalityZoneForm, MunicipalityForecastPublishForm, MunicipalityForecastDetailEditForm, 
                              SeverityForm, ProbabilityForm, WindDirectionForm, WindConditionForm, SeaStateForm, 
@@ -50,7 +52,7 @@ from forecasts.forms import (DistrictForecastDetailsForm, DistrictForecastForm, 
 )
 from forecasts.tables import (DistrictForecastDetailsTable, DistrictForecastTable, MunicipalityForecastTable, MunicipalityForecastDetailsTable, MunicipalityZoneTable, WeatherConditionsTable, 
                               InstructionsCategoryTable, SeverityTable, ProbabilityTable, InstructionsTable, WindDirectionTable, WindConditionTable, SeaStateTable, 
-                              ForecastGeneralTable, ForecastGeneralCategoryTable, ForecastDiscussionTable, 
+                              ForecastGeneralTable, ForecastGeneralCategoryTable, ForecastDiscussionTable, ForecastDailyTable,
                               ForecastMarineTable, ForecastMarineCategoryTable, ForecastMarineEntryDetailsTable, 
                               TidesTable, TideLevelTable, TideDayTimeCategoryTable, TidesAllTable,
                               SunTable,  SunDayTimeCategoryTable, SunMoveCategoryTable, 
@@ -59,7 +61,7 @@ from forecasts.tables import (DistrictForecastDetailsTable, DistrictForecastTabl
 from forecasts.models import (
     ForecastGeneral, ForescastGeneralCategory, WindDirection, WindCondition, SeaState,
     MunicipalityForecast, MunicipalityZone, MunicipalityForecastDetails, WeatherConditions, WindSpeed, 
-    ForecastDiscussion, 
+    ForecastDiscussion, ForecastDaily, 
     ForecastMarine, ForecastMarineCategory, ForecastMarineDetailsCategory, 
     ForecastMarineDetails,
     Tides, TideDayCategory, TideLevelCategory, 
@@ -125,7 +127,7 @@ def index(request):
             "permission_delete": "forecasts.delete_municipalityforecast",
         },
         {
-            "url_view": reverse("forecasts:municipality_forecast_list"),
+            "url_view": reverse("forecasts:forecast_daily_list"),
             "url_add": reverse("forecasts:municipality_forecast_entry"),
             "image": static("/button_icons/municipality.png"),
             "text": "Daily Forecast",
@@ -756,10 +758,10 @@ def draw_wrapped_text(draw,text,x,y,font,fill,max_width,line_spacing=12):
 
     return y
 
-def general_forecast_image(request, id):
+'''def general_forecast_image(request, id):
 
     forecast = get_object_or_404(ForecastGeneral, id=id)
-    background_path = finders.find("images/forecast_bg.png")
+    background_path = finders.find("images/daily_weather_bg.png")
 
     if not background_path:
         raise FileNotFoundError("General forecast background image not found.")
@@ -875,7 +877,7 @@ def general_forecast_image(request, id):
     response = HttpResponse(buffer.getvalue(),content_type="image/png")
     # inline = display image in browser
     response["Content-Disposition"] = (f'inline; filename="{filename}"')
-    return response
+    return response'''
 
 def general_forecast_toggle_is_published(request, id):
     record = get_object_or_404(ForecastGeneral, id=id)
@@ -1004,6 +1006,35 @@ def import_general_weather_forecast_categories(request):
         messages.error(request,f"General Weather Forecast Categories import failed: {error}")
 
     return redirect("forecasts:index")
+
+############# FORECAST DAILY #############
+def forecast_daily_list(request, id=None):
+
+    page_name = "Daily Forecasts"
+    qs = ForecastDaily.objects.all().order_by('forecast_date')
+
+    filterset = ForecastGeneralFilter(request.GET, queryset=qs)
+        
+    table = ForecastDailyTable(filterset.qs)    
+    table.empty_text = "No records available"
+    RequestConfig(request).configure(table)
+
+    # Load entry ONLY if id is provided
+    entry = None
+    if id is not None:
+        entry = get_object_or_404(ForecastDaily, id=id)
+
+    return render(request, 'discussion/table_list_main.html', {
+        'id' : id,
+        'entry': entry,  
+        'page_name': page_name,
+        'prev_page': 'Weather Forecasts',
+        'table': table,
+        "filter": filterset,
+        'new_url':  reverse('forecasts:discussion_entry'),
+        'back_url': reverse('forecasts:index'),
+        #'api_url':  reverse('general-weather-forecast-list'),
+    })
 
 
 ############# FORECAST DISCUSSION #############
